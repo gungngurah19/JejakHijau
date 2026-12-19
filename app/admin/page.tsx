@@ -2,7 +2,18 @@
 
 import { useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
-import { CheckCircle2, XCircle, PlusCircle, ShieldCheck } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
+import {
+  CheckCircle2,
+  XCircle,
+  PlusCircle,
+  ShieldCheck,
+  Sparkles,
+  Image as ImageIcon,
+  Award,
+  Layers,
+  GraduationCap,
+} from 'lucide-react';
 
 export default function AdminPage() {
   const [submissions, setSubmissions] = useState<any[]>([]);
@@ -43,7 +54,7 @@ export default function AdminPage() {
     if (error) {
       alert('Gagal menambah misi: ' + error.message);
     } else {
-      alert('Misi baru berhasil ditambahkan!');
+      alert('Yeay! Misi kampus baru berhasil dipublikasikan!');
       setTitle('');
       setDescription('');
       setPointsReward('50');
@@ -67,110 +78,164 @@ export default function AdminPage() {
   );
 
   const pendingCount = submissions.filter((s) => s.status === 'pending').length;
+
   return (
-    <div className="space-y-8">
-      <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <div className="p-3 bg-emerald-100 text-emerald-700 rounded-xl">
-            <ShieldCheck className="w-6 h-6" />
-          </div>
+    <div className="space-y-8 pb-10">
+      {/* Header Admin dengan Gaya Campus Green Tourism */}
+      <motion.div
+        initial={{ opacity: 0, y: 18 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4, ease: 'easeOut' }}
+        className="relative overflow-hidden bg-gradient-to-br from-emerald-50 via-teal-50 to-lime-50 p-6 md:p-8 rounded-[2rem] border-2 border-emerald-100 shadow-lg shadow-emerald-900/5 flex flex-col md:flex-row md:items-center justify-between gap-6"
+      >
+        <div className="flex items-start sm:items-center gap-4">
+          <motion.div
+            animate={{ y: [0, -4, 0] }}
+            transition={{ duration: 2.8, repeat: Infinity, ease: 'easeInOut' }}
+            className="w-16 h-16 bg-gradient-to-tr from-emerald-500 to-lime-400 rounded-3xl flex flex-col items-center justify-center shadow-md shadow-emerald-500/20 shrink-0 select-none"
+          >
+            <span className="text-2xl">🛡️</span>
+            <span className="text-[10px] font-black text-emerald-950">ADMIN</span>
+          </motion.div>
+
           <div>
-            <h1 className="text-2xl font-extrabold text-slate-900">Admin Control Panel</h1>
-            <p className="text-sm font-medium text-slate-600">
-              Kelola daftar misi wisata hijau dan verifikasi bukti kegiatan pengguna.
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/90 text-emerald-800 text-[11px] font-extrabold tracking-wide uppercase mb-1.5 border border-emerald-100">
+              <GraduationCap className="w-3.5 h-3.5" />
+              Campus Green Control
+            </div>
+            <h1 className="text-2xl md:text-3xl font-black text-slate-900 tracking-tight">
+              Panel <span className="text-emerald-600">Admin</span>
+            </h1>
+            <p className="text-xs md:text-sm font-medium text-slate-600 mt-1">
+              Buat misi mahasiswa baru &amp; verifikasi bukti aksi hijau di kampus.
             </p>
           </div>
         </div>
 
-        <div className="px-4 py-2 bg-amber-50 border border-amber-200 rounded-xl text-right">
-          <p className="text-xs font-bold text-amber-800 uppercase">Menunggu Review</p>
-          <p className="text-xl font-extrabold text-amber-900">{pendingCount} Bukti</p>
-        </div>
-      </div>
+        <motion.div
+          whileHover={{ scale: 1.03 }}
+          className="bg-white/95 backdrop-blur-md px-5 py-3.5 rounded-2xl border-2 border-amber-200 shadow-sm flex items-center gap-3 self-start md:self-auto"
+        >
+          <span className="text-2xl">📸</span>
+          <div>
+            <p className="text-[11px] font-extrabold text-amber-800 uppercase tracking-wider">
+              Perlu Review
+            </p>
+            <p className="text-xl font-black text-slate-900">{pendingCount} Bukti Foto</p>
+          </div>
+        </motion.div>
+      </motion.div>
 
-      <div className="bg-white p-6 md:p-8 rounded-2xl border border-slate-200 shadow-sm">
-        <div className="flex items-center gap-2 mb-5 border-b border-slate-100 pb-4">
-          <PlusCircle className="w-5 h-5 text-emerald-600" />
-          <h2 className="text-lg font-bold text-slate-900">Buat Misi atau Tantangan Baru</h2>
+      {/* Form Tambah Misi Baru */}
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.45, delay: 0.08, ease: 'easeOut' }}
+        className="bg-white/95 backdrop-blur-xl p-6 md:p-8 rounded-[2rem] shadow-xl shadow-emerald-900/5 border-2 border-emerald-100"
+      >
+        <div className="flex items-center gap-2.5 mb-6 pb-4 border-b border-emerald-50">
+          <div className="p-2 bg-emerald-100 text-emerald-700 rounded-xl">
+            <PlusCircle className="w-5 h-5" />
+          </div>
+          <div>
+            <h2 className="text-lg font-black text-slate-900">Buat Misi atau Tantangan Kampus</h2>
+            <p className="text-xs font-medium text-slate-500">
+              Misi yang dipublikasikan langsung muncul di halaman Daily Mission mahasiswa.
+            </p>
+          </div>
         </div>
 
         <form onSubmit={handleAddMission} className="grid md:grid-cols-2 gap-5">
           <div>
-            <label className="block text-sm font-bold text-slate-800 mb-1.5">
-              Judul Misi <span className="text-rose-600">*</span>
+            <label className="block text-xs font-extrabold text-slate-700 uppercase tracking-wider mb-1.5">
+              Judul Misi <span className="text-rose-500">*</span>
             </label>
             <input
               type="text"
               required
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="Contoh: Bawa Tas Belanja Kain Sendiri"
-              className="w-full px-4 py-2.5 bg-white border-2 border-slate-300 rounded-xl text-slate-900 font-medium placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none transition"
+              placeholder="Contoh: Bawa Tumbler ke Kantin Teknik"
+              className="w-full px-4 py-3 bg-slate-50/70 focus:bg-white border-2 border-slate-200 rounded-2xl text-slate-900 text-sm font-semibold placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none transition"
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-bold text-slate-800 mb-1.5">
-                Hadiah Poin <span className="text-rose-600">*</span>
+              <label className="block text-xs font-extrabold text-slate-700 uppercase tracking-wider mb-1.5">
+                Hadiah Poin <span className="text-rose-500">*</span>
               </label>
-              <input
-                type="number"
-                required
-                min={10}
-                step={10}
-                value={pointsReward}
-                onChange={(e) => setPointsReward(e.target.value)}
-                className="w-full px-4 py-2.5 bg-white border-2 border-slate-300 rounded-xl text-slate-900 font-bold focus:border-emerald-600 focus:outline-none transition"
-              />
+              <div className="relative">
+                <Award className="w-4 h-4 text-emerald-600 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <input
+                  type="number"
+                  required
+                  min={10}
+                  step={10}
+                  value={pointsReward}
+                  onChange={(e) => setPointsReward(e.target.value)}
+                  className="w-full pl-10 pr-4 py-3 bg-slate-50/70 focus:bg-white border-2 border-slate-200 rounded-2xl text-slate-900 text-sm font-bold focus:border-emerald-500 focus:outline-none transition"
+                />
+              </div>
             </div>
 
             <div>
-              <label className="block text-sm font-bold text-slate-800 mb-1.5">
+              <label className="block text-xs font-extrabold text-slate-700 uppercase tracking-wider mb-1.5">
                 Kategori Misi
               </label>
-              <select
-                value={type}
-                onChange={(e) => setType(e.target.value as 'daily' | 'challenge')}
-                className="w-full px-4 py-2.5 bg-white border-2 border-slate-300 rounded-xl text-slate-900 font-semibold focus:border-emerald-600 focus:outline-none transition"
-              >
-                <option value="daily">Daily Mission</option>
-                <option value="challenge">Green Challenge</option>
-              </select>
+              <div className="relative">
+                <Layers className="w-4 h-4 text-emerald-600 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <select
+                  value={type}
+                  onChange={(e) => setType(e.target.value as 'daily' | 'challenge')}
+                  className="w-full pl-10 pr-4 py-3 bg-slate-50/70 focus:bg-white border-2 border-slate-200 rounded-2xl text-slate-900 text-sm font-bold focus:border-emerald-500 focus:outline-none transition"
+                >
+                  <option value="daily">Daily Mission</option>
+                  <option value="challenge">Green Challenge</option>
+                </select>
+              </div>
             </div>
           </div>
 
           <div className="md:col-span-2">
-            <label className="block text-sm font-bold text-slate-800 mb-1.5">
-              Deskripsi & Instruksi Foto Bukti <span className="text-rose-600">*</span>
+            <label className="block text-xs font-extrabold text-slate-700 uppercase tracking-wider mb-1.5">
+              Deskripsi &amp; Instruksi Foto Bukti <span className="text-rose-500">*</span>
             </label>
             <textarea
               rows={2}
               required
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder="Jelaskan langkah yang harus dilakukan pengguna dan foto apa yang wajib diunggah..."
-              className="w-full px-4 py-2.5 bg-white border-2 border-slate-300 rounded-xl text-slate-900 font-medium placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none transition"
+              placeholder="Jelaskan aksi hijau yang harus dilakukan mahasiswa dan foto apa yang wajib diunggah..."
+              className="w-full px-4 py-3 bg-slate-50/70 focus:bg-white border-2 border-slate-200 rounded-2xl text-slate-900 text-sm font-semibold placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none transition"
             />
           </div>
 
           <div className="md:col-span-2 flex justify-end">
-            <button
+            <motion.button
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.97 }}
               type="submit"
               disabled={submittingMission}
-              className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-6 py-2.5 rounded-xl text-sm shadow-sm transition cursor-pointer"
+              className="w-full sm:w-auto bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 disabled:opacity-50 text-white font-extrabold px-6 py-3.5 rounded-2xl text-sm shadow-lg shadow-emerald-600/20 flex items-center justify-center gap-2 transition cursor-pointer"
             >
-              {submittingMission ? 'Menyimpan Misi...' : '+ Publikasikan Misi'}
-            </button>
+              <Sparkles className="w-4 h-4" />
+              {submittingMission ? 'Menyimpan Misi...' : 'Publikasikan Misi Kampus'}
+            </motion.button>
           </div>
         </form>
-      </div>
+      </motion.div>
 
-      <div className="space-y-4">
+      {/* Daftar Verifikasi Bukti Foto */}
+      <div className="space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <h2 className="text-lg font-extrabold text-slate-900">Verifikasi Bukti Foto Pengguna</h2>
+          <div className="flex items-center gap-2">
+            <ShieldCheck className="w-5 h-5 text-emerald-600" />
+            <h2 className="text-lg font-black text-slate-900">Verifikasi Bukti Foto Mahasiswa</h2>
+          </div>
 
-          <div className="flex bg-slate-200/70 p-1 rounded-xl w-fit">
+          {/* Animated Filter Tabs */}
+          <div className="flex bg-slate-100 p-1.5 rounded-2xl w-fit border border-slate-200/70">
             {[
               { id: 'all', label: 'Semua' },
               { id: 'pending', label: 'Perlu Review' },
@@ -179,98 +244,119 @@ export default function AdminPage() {
               <button
                 key={tab.id}
                 onClick={() => setFilter(tab.id as any)}
-                className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition ${
-                  filter === tab.id
-                    ? 'bg-white text-slate-900 shadow-sm'
-                    : 'text-slate-600 hover:text-slate-900'
+                className={`relative z-10 px-4 py-1.5 rounded-xl text-xs font-extrabold transition cursor-pointer ${
+                  filter === tab.id ? 'text-emerald-900' : 'text-slate-500 hover:text-slate-800'
                 }`}
               >
+                {filter === tab.id && (
+                  <motion.div
+                    layoutId="adminFilterIndicator"
+                    transition={{ duration: 0.22, ease: 'easeOut' }}
+                    className="absolute inset-0 bg-white rounded-xl shadow-xs -z-10"
+                  />
+                )}
                 {tab.label}
               </button>
             ))}
           </div>
         </div>
 
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
-          {filteredSubmissions.map((sub) => (
-            <div
-              key={sub.id}
-              className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col justify-between"
-            >
-              <div>
-                <div className="relative h-52 bg-slate-100">
-                  <img
-                    src={sub.photo_url}
-                    alt="Bukti Misi"
-                    className="w-full h-full object-cover"
-                  />
-                  <span
-                    className={`absolute top-3 right-3 px-3 py-1 rounded-full text-xs font-extrabold shadow-sm ${
-                      sub.status === 'approved'
-                        ? 'bg-emerald-600 text-white'
+        <motion.div layout className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          <AnimatePresence>
+            {filteredSubmissions.map((sub) => (
+              <motion.div
+                layout
+                initial={{ opacity: 0, scale: 0.95 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.95 }}
+                transition={{ duration: 0.25 }}
+                key={sub.id}
+                className="bg-white rounded-[1.75rem] border-2 border-emerald-100/80 shadow-md shadow-emerald-900/5 overflow-hidden flex flex-col justify-between"
+              >
+                <div>
+                  <div className="relative h-52 bg-emerald-50">
+                    <img
+                      src={sub.photo_url}
+                      alt="Bukti Misi"
+                      className="w-full h-full object-cover"
+                    />
+                    <span
+                      className={`absolute top-3 right-3 px-3 py-1 rounded-full text-xs font-extrabold shadow-sm ${
+                        sub.status === 'approved'
+                          ? 'bg-emerald-600 text-white'
+                          : sub.status === 'rejected'
+                          ? 'bg-rose-600 text-white'
+                          : 'bg-amber-400 text-slate-950'
+                      }`}
+                    >
+                      {sub.status === 'approved'
+                        ? 'Disetujui'
                         : sub.status === 'rejected'
-                        ? 'bg-rose-600 text-white'
-                        : 'bg-amber-400 text-slate-900'
-                    }`}
-                  >
-                    {sub.status === 'approved'
-                      ? 'Disetujui'
-                      : sub.status === 'rejected'
-                      ? 'Ditolak'
-                      : 'Pending'}
-                  </span>
-                </div>
-
-                <div className="p-5 space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-slate-700">
-                      👤 {sub.profiles?.nama_pengguna || 'Pengguna'}
-                    </span>
-                    <span className="text-xs font-extrabold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-md border border-emerald-200">
-                      +{sub.missions?.points_reward} pts
+                        ? 'Ditolak'
+                        : 'Menunggu'}
                     </span>
                   </div>
-                  <h3 className="font-bold text-base text-slate-900">{sub.missions?.title}</h3>
-                </div>
-              </div>
 
-              <div className="p-5 pt-0">
-                {sub.status === 'pending' ? (
-                  <div className="grid grid-cols-2 gap-2">
-                    <button
-                      onClick={() => handleReject(sub.id)}
-                      className="flex items-center justify-center gap-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold py-2.5 rounded-xl transition cursor-pointer"
-                    >
-                      <XCircle className="w-4 h-4" />
-                      Tolak
-                    </button>
-                    <button
-                      onClick={() => handleApprove(sub)}
-                      className="flex items-center justify-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold py-2.5 rounded-xl shadow-sm transition cursor-pointer"
-                    >
-                      <CheckCircle2 className="w-4 h-4" />
-                      Setujui
-                    </button>
+                  <div className="p-5 space-y-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-bold text-slate-600 truncate">
+                        🎓 {sub.profiles?.nama_pengguna || 'Mahasiswa'}
+                      </span>
+                      <span className="text-xs font-extrabold text-emerald-800 bg-emerald-100/80 px-2.5 py-1 rounded-full shrink-0">
+                        +{sub.missions?.points_reward} pts
+                      </span>
+                    </div>
+                    <h3 className="font-extrabold text-base text-slate-900 leading-snug">
+                      {sub.missions?.title}
+                    </h3>
                   </div>
-                ) : (
-                  <div className="flex items-center justify-center gap-1.5 text-xs font-bold text-slate-700 bg-slate-100 p-2.5 rounded-xl">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                    Verifikasi Selesai
-                  </div>
-                )}
-              </div>
-            </div>
-          ))}
+                </div>
+
+                <div className="p-5 pt-0">
+                  {sub.status === 'pending' ? (
+                    <div className="grid grid-cols-2 gap-2.5">
+                      <motion.button
+                        whileHover={{ scale: 1.02 }}
+                        whileTap={{ scale: 0.96 }}
+                        onClick={() => handleReject(sub.id)}
+                        className="flex items-center justify-center gap-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-extrabold py-2.5 rounded-xl transition cursor-pointer"
+                      >
+                        <XCircle className="w-4 h-4" />
+                        Tolak
+                      </motion.button>
+                      <motion.button
+                        whileHover={{ scale: 1.02 }}
+                        whileTap={{ scale: 0.96 }}
+                        onClick={() => handleApprove(sub)}
+                        className="flex items-center justify-center gap-1.5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white text-xs font-extrabold py-2.5 rounded-xl shadow-sm transition cursor-pointer"
+                      >
+                        <CheckCircle2 className="w-4 h-4" />
+                        Setujui
+                      </motion.button>
+                    </div>
+                  ) : (
+                    <div className="flex items-center justify-center gap-1.5 text-xs font-extrabold text-emerald-800 bg-emerald-50/80 p-2.5 rounded-xl border border-emerald-100">
+                      <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                      Verifikasi Selesai
+                    </div>
+                  )}
+                </div>
+              </motion.div>
+            ))}
+          </AnimatePresence>
 
           {filteredSubmissions.length === 0 && (
-            <div className="md:col-span-3 bg-white p-10 rounded-2xl border border-dashed border-slate-300 text-center">
-              <p className="text-sm font-bold text-slate-700">Tidak ada data bukti foto pada kategori ini.</p>
-              <p className="text-xs text-slate-500 mt-1">
-                Bukti yang diunggah pengguna dari halaman Daily Mission akan muncul di sini.
+            <div className="md:col-span-3 bg-white/90 p-10 rounded-[2rem] border-2 border-dashed border-emerald-200 text-center space-y-2">
+              <ImageIcon className="w-8 h-8 text-emerald-400 mx-auto" />
+              <p className="text-sm font-extrabold text-slate-800">
+                Belum ada bukti foto di kategori ini.
+              </p>
+              <p className="text-xs font-medium text-slate-500">
+                Foto yang diunggah mahasiswa dari halaman Daily Mission akan tampil otomatis di sini.
               </p>
             </div>
           )}
-        </div>
+        </motion.div>
       </div>
     </div>
   );
