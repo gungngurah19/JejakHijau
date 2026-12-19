@@ -1,69 +1,117 @@
-import Image from "next/image";
+'use client';
 
-export default function Home() {
+import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import Link from 'next/link';
+import { supabase } from '@/lib/supabase';
+
+export default function DashboardPage() {
+  const [profile, setProfile] = useState<any>(null);
+  const [missions, setMissions] = useState<any[]>([]);
+  const [vouchers, setVouchers] = useState<any[]>([]);
+  const router = useRouter();
+
+  useEffect(() => {
+    const loadDashboard = async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) {
+        router.push('/login');
+        return;
+      }
+
+      // Ambil profil user dari database
+      const { data: prof } = await supabase.from('profiles').select('*').eq('id', user.id).single();
+      setProfile(prof);
+
+      // Ambil daftar misi & voucher
+      const { data: miss } = await supabase.from('missions').select('*').eq('is_active', true).limit(3);
+      const { data: vouch } = await supabase.from('vouchers').select('*').limit(3);
+      setMissions(miss || []);
+      setVouchers(vouch || []);
+    };
+
+    loadDashboard();
+  }, [router]);
+
+  if (!profile) return <div className="p-8 text-slate-500">Memuat dashboard JejakHijau...</div>;
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <div className="space-y-6">
+      {/* Eco Tip Banner */}
+      <div className="bg-emerald-50 border border-emerald-200 p-4 rounded-2xl text-sm text-emerald-800">
+        <strong>🌎 Eco Tip Hari Ini:</strong> Gunakan botol minum isi ulang untuk mengurangi sampah plastik sekali pakai.
+      </div>
+
+      {/* Hero Banner */}
+      <div className="bg-gradient-to-r from-emerald-600 to-teal-600 text-white p-8 rounded-3xl shadow-sm">
+        <p className="text-emerald-100 text-sm mb-1">Halo, {profile.nama_pengguna}! 👋</p>
+        <h2 className="text-2xl md:text-3xl font-bold mb-2">Jadi wisatawan yang lebih peduli lingkungan!</h2>
+        <p className="text-emerald-50 text-sm mb-5 max-w-xl">
+          Selesaikan misi sederhana, pelajari Green Tourism, kumpulkan poin, dan tukarkan dengan hadiah menarik.
+        </p>
+        <Link href="/missions" className="inline-block bg-white text-emerald-700 font-semibold px-5 py-2.5 rounded-xl text-sm hover:bg-emerald-50">
+          Mulai Misi Hari Ini →
+        </Link>
+      </div>
+
+      {/* Statistik Utama */}
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div className="bg-white p-5 rounded-2xl border border-slate-100">
+          <p className="text-xs text-slate-500">⭐ Total Poin</p>
+          <p className="text-2xl font-bold text-emerald-700 mt-1">{profile.total_points} pts</p>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+        <div className="bg-white p-5 rounded-2xl border border-slate-100">
+          <p className="text-xs text-slate-500">🌱 Misi Tersedia</p>
+          <p className="text-2xl font-bold text-slate-800 mt-1">{missions.length}</p>
         </div>
-      </main>
+        <div className="bg-white p-5 rounded-2xl border border-slate-100">
+          <p className="text-xs text-slate-500">🎟 Voucher Tersedia</p>
+          <p className="text-2xl font-bold text-slate-800 mt-1">{vouchers.length}</p>
+        </div>
+        <div className="bg-white p-5 rounded-2xl border border-slate-100">
+          <p className="text-xs text-slate-500">👤 Status Akun</p>
+          <p className="text-lg font-bold text-teal-600 mt-1 capitalize">{profile.role}</p>
+        </div>
+      </div>
+
+      {/* Misi & Voucher Pilihan */}
+      <div className="grid md:grid-cols-2 gap-6">
+        <div className="bg-white p-6 rounded-2xl border border-slate-100">
+          <div className="flex justify-between items-center mb-4">
+            <h3 className="font-bold text-lg">🌿 Misi Hari Ini</h3>
+            <Link href="/missions" className="text-xs text-emerald-600 font-semibold hover:underline">Lihat semua →</Link>
+          </div>
+          <div className="space-y-3">
+            {missions.map((m) => (
+              <div key={m.id} className="p-3 bg-slate-50 rounded-xl flex justify-between items-center">
+                <div>
+                  <p className="font-semibold text-sm">{m.title}</p>
+                  <p className="text-xs text-slate-500">{m.description}</p>
+                </div>
+                <span className="text-xs font-bold bg-emerald-100 text-emerald-700 px-2.5 py-1 rounded-lg">+{m.points_reward} pts</span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="bg-white p-6 rounded-2xl border border-slate-100">
+          <div className="flex justify-between items-center mb-4">
+            <h3 className="font-bold text-lg">🎁 Voucher Pilihan</h3>
+            <Link href="/vouchers" className="text-xs text-emerald-600 font-semibold hover:underline">Lihat semua →</Link>
+          </div>
+          <div className="space-y-3">
+            {vouchers.map((v) => (
+              <div key={v.id} className="p-3 bg-slate-50 rounded-xl flex justify-between items-center">
+                <div>
+                  <p className="font-semibold text-sm">{v.title}</p>
+                  <p className="text-xs text-slate-500">Stok: {v.stock}</p>
+                </div>
+                <span className="text-xs font-bold bg-amber-100 text-amber-800 px-2.5 py-1 rounded-lg">{v.points_cost} pts</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
     </div>
   );
 }
