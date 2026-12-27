@@ -8,6 +8,8 @@ const jakarta = Plus_Jakarta_Sans({
   weight: ['500', '600', '700', '800'],
 });
 
+//
+
 export const metadata: Metadata = {
   title: 'JejakHijau — Green Campus & Eco-Tourism Log',
   description: 'Platform aksi hijau kampus, validasi misi berbasis kamera, dan leaderboard bulanan mahasiswa.',
