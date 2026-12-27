@@ -1,9 +1,18 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Camera, CheckCircle2, Clock, Sparkles, GraduationCap, XCircle, Leaf, Flame } from 'lucide-react';
+import {
+  Camera,
+  Upload,
+  CheckCircle2,
+  Clock,
+  XCircle,
+  RefreshCw,
+  X,
+  Aperture,
+} from 'lucide-react';
 
 export default function MissionsPage() {
   const [missions, setMissions] = useState<any[]>([]);
@@ -12,6 +21,13 @@ export default function MissionsPage() {
   const [uploadingId, setUploadingId] = useState<string | null>(null);
   const [filter, setFilter] = useState<'all' | 'daily' | 'challenge'>('all');
   const [toast, setToast] = useState<{ text: string; isError: boolean } | null>(null);
+
+  const [cameraMission, setCameraMission] = useState<any | null>(null);
+  const [capturedBlob, setCapturedBlob] = useState<Blob | null>(null);
+  const [capturedPreview, setCapturedPreview] = useState<string | null>(null);
+  const [cameraError, setCameraError] = useState<string | null>(null);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const streamRef = useRef<MediaStream | null>(null);
 
   const showToast = (text: string, isError = false) => {
     setToast({ text, isError });
@@ -24,7 +40,11 @@ export default function MissionsPage() {
     setUserId(user.id);
 
     const { data: miss } = await supabase.from('missions').select('*').eq('is_active', true);
-    const { data: subs } = await supabase.from('mission_submissions').select('*').eq('user_id', user.id);
+    const { data: subs } = await supabase
+      .from('mission_submissions')
+      .select('*')
+      .eq('user_id', user.id)
+      .order('created_at', { ascending: false });
 
     setMissions(miss || []);
     setSubmissions(subs || []);
@@ -32,18 +52,76 @@ export default function MissionsPage() {
 
   useEffect(() => {
     loadData();
+    return () => stopCamera();
   }, []);
 
-  const handleUploadProof = async (missionId: string, file: File) => {
-    if (!file || !userId) return;
+  const stopCamera = () => {
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach((track) => track.stop());
+      streamRef.current = null;
+    }
+  };
+
+  const openLiveCamera = async (mission: any) => {
+    setCameraMission(mission);
+    setCapturedBlob(null);
+    setCapturedPreview(null);
+    setCameraError(null);
+
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: 'environment' },
+        audio: false,
+      });
+      streamRef.current = stream;
+      if (videoRef.current) {
+        videoRef.current.srcObject = stream;
+      }
+    } catch {
+      setCameraError(
+        'Kamera tidak dapat diakses. Pastikan izin kamera di browser aktif atau gunakan tombol Pilih Galeri.'
+      );
+    }
+  };
+
+  const closeCameraModal = () => {
+    stopCamera();
+    setCameraMission(null);
+    setCapturedBlob(null);
+    setCapturedPreview(null);
+  };
+
+  const takeSnapshot = () => {
+    if (!videoRef.current) return;
+    const video = videoRef.current;
+    const canvas = document.createElement('canvas');
+    canvas.width = video.videoWidth || 640;
+    canvas.height = video.videoHeight || 480;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+    canvas.toBlob(
+      (blob) => {
+        if (blob) {
+          setCapturedBlob(blob);
+          setCapturedPreview(URL.createObjectURL(blob));
+          stopCamera();
+        }
+      },
+      'image/jpeg',
+      0.85
+    );
+  };
+
+  const uploadFileToSupabase = async (missionId: string, fileOrBlob: File | Blob, ext = 'jpg') => {
+    if (!userId) return;
     setUploadingId(missionId);
 
-    const fileExt = file.name.split('.').pop();
-    const fileName = `${userId}-${missionId}-${Date.now()}.${fileExt}`;
-
+    const fileName = `${userId}-${missionId}-${Date.now()}.${ext}`;
     const { error: uploadError } = await supabase.storage
       .from('bukti-misi')
-      .upload(fileName, file);
+      .upload(fileName, fileOrBlob, { contentType: 'image/jpeg' });
 
     if (uploadError) {
       showToast('Gagal mengunggah foto: ' + uploadError.message, true);
@@ -53,234 +131,268 @@ export default function MissionsPage() {
 
     const { data: urlData } = supabase.storage.from('bukti-misi').getPublicUrl(fileName);
 
-    const { error: dbError } = await supabase.from('mission_submissions').insert({
-      user_id: userId,
-      mission_id: missionId,
-      photo_url: urlData.publicUrl,
-      status: 'pending',
-    });
+    const existingRejected = submissions.find(
+      (s) => s.mission_id === missionId && s.status === 'rejected'
+    );
 
-    if (dbError) {
-      showToast('Gagal menyimpan data: ' + dbError.message, true);
+    if (existingRejected) {
+      await supabase
+        .from('mission_submissions')
+        .update({
+          photo_url: urlData.publicUrl,
+          status: 'pending',
+          created_at: new Date().toISOString(),
+        })
+        .eq('id', existingRejected.id);
     } else {
-      showToast('Yeay! Bukti foto berhasil dikirim. Tunggu review admin kampus ya!');
+      await supabase.from('mission_submissions').insert({
+        user_id: userId,
+        mission_id: missionId,
+        photo_url: urlData.publicUrl,
+        status: 'pending',
+      });
     }
 
+    showToast('Foto bukti terkirim! Menunggu validasi admin untuk pencairan poin.');
     setUploadingId(null);
+    closeCameraModal();
     loadData();
   };
 
   const filteredMissions = missions.filter((m) =>
     filter === 'all' ? true : m.type === filter
   );
-
-  const completedCount = submissions.filter((s) => s.status === 'approved').length;
-
-  return (
-    <div className="space-y-8 pb-10">
-      {/* Toast Notifikasi Melayang */}
+    return (
+    <div className="space-y-7 pb-12">
       <AnimatePresence>
         {toast && (
           <motion.div
-            initial={{ opacity: 0, y: -20, scale: 0.95 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -20, scale: 0.95 }}
-            transition={{ duration: 0.25 }}
-            className={`fixed top-5 right-5 z-50 max-w-sm px-5 py-3.5 rounded-2xl shadow-xl border-2 text-xs font-extrabold flex items-center gap-2.5 ${
-              toast.isError
-                ? 'bg-rose-50 text-rose-800 border-rose-200'
-                : 'bg-emerald-50 text-emerald-900 border-emerald-200'
+            initial={{ opacity: 0, y: -16 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -16 }}
+            className={`fixed top-5 right-5 z-50 max-w-sm px-5 py-3.5 rounded-xl border-2 border-zinc-900 shadow-[4px_4px_0px_#18181B] text-xs font-extrabold ${
+              toast.isError ? 'bg-rose-100 text-rose-900' : 'bg-emerald-100 text-zinc-900'
             }`}
           >
-            <Sparkles className="w-4 h-4 shrink-0 text-emerald-600" />
-            <span>{toast.text}</span>
+            {toast.text}
           </motion.div>
         )}
       </AnimatePresence>
 
-      {/* Banner Header Campus Green Tourism */}
-      <motion.div
-        initial={{ opacity: 0, y: 18 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.4, ease: 'easeOut' }}
-        className="relative overflow-hidden bg-gradient-to-br from-emerald-50 via-teal-50 to-lime-50 p-6 md:p-8 rounded-[2rem] border-2 border-emerald-100 shadow-lg shadow-emerald-900/5 flex flex-col md:flex-row md:items-center justify-between gap-6"
-      >
-        <div className="flex items-start sm:items-center gap-4">
+      <AnimatePresence>
+        {cameraMission && (
           <motion.div
-            animate={{ y: [0, -5, 0] }}
-            transition={{ duration: 2.6, repeat: Infinity, ease: 'easeInOut' }}
-            className="w-16 h-16 bg-gradient-to-tr from-emerald-500 to-lime-400 rounded-3xl flex flex-col items-center justify-center shadow-md shadow-emerald-500/20 shrink-0 select-none"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 bg-zinc-950/75 flex items-center justify-center p-4"
           >
-            <span className="text-3xl">🌿</span>
-            <span className="text-[10px] font-black text-emerald-950">MISI</span>
-          </motion.div>
+            <motion.div
+              initial={{ scale: 0.95, y: 12 }}
+              animate={{ scale: 1, y: 0 }}
+              exit={{ scale: 0.95, y: 12 }}
+              className="bg-white rounded-2xl border-2 border-zinc-900 shadow-[6px_6px_0px_#18181B] w-full max-w-md overflow-hidden"
+            >
+              <div className="p-4 border-b-2 border-zinc-900 flex items-center justify-between bg-[#F6F5F0]">
+                <div>
+                  <p className="text-[10px] font-black uppercase tracking-wider text-[#047857]">
+                    Kamera Bukti Aksi
+                  </p>
+                  <h3 className="font-black text-sm text-zinc-900">{cameraMission.title}</h3>
+                </div>
+                <button
+                  type="button"
+                  onClick={closeCameraModal}
+                  className="p-1.5 rounded-lg bg-white border border-zinc-900 text-zinc-900 cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
 
-          <div>
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/90 text-emerald-800 text-[11px] font-extrabold tracking-wide uppercase mb-1.5 border border-emerald-100">
-              <GraduationCap className="w-3.5 h-3.5" />
-              Campus Green Tourism
-            </div>
-            <h1 className="text-2xl md:text-3xl font-black text-slate-900 tracking-tight">
-              Misi &amp; <span className="text-emerald-600">Tantangan Kampus</span>
-            </h1>
-            <p className="text-xs md:text-sm font-medium text-slate-600 mt-1">
-              Lakukan aksi hijau di area kampus, unggah foto bukti &amp; panen poin reward!
-            </p>
-          </div>
+              <div className="p-4 space-y-4">
+                <div className="relative aspect-[4/3] bg-zinc-900 rounded-xl overflow-hidden border-2 border-zinc-900 flex items-center justify-center">
+                  {cameraError ? (
+                    <p className="text-xs font-semibold text-white text-center px-6">
+                      {cameraError}
+                    </p>
+                  ) : capturedPreview ? (
+                    <img
+                      src={capturedPreview}
+                      alt="Hasil Jepretan"
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <video
+                      ref={videoRef}
+                      autoPlay
+                      playsInline
+                      muted
+                      className="w-full h-full object-cover"
+                    />
+                  )}
+                </div>
+
+                {capturedPreview && capturedBlob ? (
+                  <div className="grid grid-cols-2 gap-3">
+                    <button
+                      type="button"
+                      onClick={() => openLiveCamera(cameraMission)}
+                      className="py-2.5 px-4 rounded-xl border-2 border-zinc-900 bg-[#F6F5F0] text-zinc-900 text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-pointer"
+                    >
+                      <RefreshCw className="w-4 h-4" />
+                      Foto Ulang
+                    </button>
+                    <button
+                      type="button"
+                      disabled={uploadingId === cameraMission.id}
+                      onClick={() => uploadFileToSupabase(cameraMission.id, capturedBlob, 'jpg')}
+                      className="py-2.5 px-4 rounded-xl border-2 border-zinc-900 bg-[#047857] text-white text-xs font-extrabold shadow-[2px_2px_0px_#18181B] cursor-pointer"
+                    >
+                      {uploadingId === cameraMission.id ? 'Mengirim...' : 'Kirim ke Admin'}
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    disabled={!!cameraError}
+                    onClick={takeSnapshot}
+                    className="w-full py-3 rounded-xl border-2 border-zinc-900 bg-zinc-900 hover:bg-zinc-800 disabled:opacity-40 text-white text-xs font-extrabold flex items-center justify-center gap-2 cursor-pointer"
+                  >
+                    <Aperture className="w-4 h-4 text-emerald-400" />
+                    Jepret Foto Sekarang
+                  </button>
+                )}
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+      <div className="bg-white p-6 md:p-8 rounded-2xl border-2 border-zinc-900 shadow-[4px_4px_0px_#18181B] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <span className="text-[11px] font-black uppercase tracking-wider text-[#047857]">
+            Verifikasi Berbasis Bukti Nyata
+          </span>
+          <h1 className="text-2xl sm:text-3xl font-black text-zinc-900 tracking-tight mt-0.5">
+            Misi &amp; Tantangan Kampus
+          </h1>
+          <p className="text-xs sm:text-sm font-medium text-zinc-600 mt-1">
+            Poin baru akan masuk ke akun dan klasemen setelah foto dinilai{' '}
+            <strong className="text-zinc-900">Valid</strong> oleh Admin.
+          </p>
         </div>
 
-        {/* Statistik Progres Misi */}
-        <motion.div
-          whileHover={{ scale: 1.03 }}
-          className="bg-white/95 backdrop-blur-md px-5 py-3.5 rounded-2xl border-2 border-emerald-100 shadow-sm flex items-center gap-3 self-start md:self-auto"
-        >
-          <span className="text-2xl">🏆</span>
-          <div>
-            <p className="text-[11px] font-extrabold text-emerald-800 uppercase tracking-wider">
-              Misi Selesai
-            </p>
-            <p className="text-xl font-black text-slate-900">
-              {completedCount} <span className="text-xs font-bold text-slate-500">/ {missions.length} Misi</span>
-            </p>
-          </div>
-        </motion.div>
-      </motion.div>
-
-      {/* Filter Tab Kategori */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="flex bg-slate-100 p-1.5 rounded-2xl w-fit border border-slate-200/70">
+        <div className="flex bg-[#F6F5F0] p-1 rounded-xl border-2 border-zinc-900 w-fit">
           {[
-            { id: 'all', label: 'Semua Misi' },
-            { id: 'daily', label: '🌱 Daily Mission' },
-            { id: 'challenge', label: '🔥 Green Challenge' },
+            { id: 'all', label: 'Semua' },
+            { id: 'daily', label: 'Daily' },
+            { id: 'challenge', label: 'Challenge' },
           ].map((tab) => (
             <button
               key={tab.id}
+              type="button"
               onClick={() => setFilter(tab.id as any)}
-              className={`relative z-10 px-4 py-2 rounded-xl text-xs font-extrabold transition cursor-pointer ${
-                filter === tab.id ? 'text-emerald-900' : 'text-slate-500 hover:text-slate-800'
+              className={`px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition cursor-pointer ${
+                filter === tab.id ? 'bg-zinc-900 text-white' : 'text-zinc-600 hover:text-zinc-900'
               }`}
             >
-              {filter === tab.id && (
-                <motion.div
-                  layoutId="missionFilterIndicator"
-                  transition={{ duration: 0.22, ease: 'easeOut' }}
-                  className="absolute inset-0 bg-white rounded-xl shadow-xs -z-10"
-                />
-              )}
               {tab.label}
             </button>
           ))}
         </div>
       </div>
 
-      {/* Grid Kartu Misi */}
-      <motion.div layout className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <AnimatePresence>
-          {filteredMissions.map((m) => {
-            const sub = submissions.find((s) => s.mission_id === m.id);
-            const isChallenge = m.type === 'challenge';
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {filteredMissions.map((m) => {
+          const sub = submissions.find((s) => s.mission_id === m.id);
+          const canSubmit = !sub || sub.status === 'rejected';
 
-            return (
-              <motion.div
-                layout
-                initial={{ opacity: 0, y: 16, scale: 0.97 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.95 }}
-                whileHover={{ y: -4 }}
-                transition={{ duration: 0.25 }}
-                key={m.id}
-                className="bg-white/95 backdrop-blur-xl p-6 md:p-7 rounded-[2rem] border-2 border-emerald-100/90 shadow-lg shadow-emerald-900/5 flex flex-col justify-between gap-5"
-              >
-                <div>
-                  <div className="flex justify-between items-center gap-2 mb-3">
-                    <span
-                      className={`inline-flex items-center gap-1.5 text-[11px] uppercase font-extrabold px-3 py-1 rounded-full ${
-                        isChallenge
-                          ? 'bg-amber-100/80 text-amber-800 border border-amber-200'
-                          : 'bg-teal-100/80 text-teal-800 border border-teal-200'
-                      }`}
-                    >
-                      {isChallenge ? <Flame className="w-3.5 h-3.5" /> : <Leaf className="w-3.5 h-3.5" />}
-                      {m.type === 'challenge' ? 'Green Challenge' : 'Daily Mission'}
-                    </span>
-
-                    <span className="text-xs font-black bg-emerald-100 text-emerald-800 px-3 py-1 rounded-full border border-emerald-200">
-                      +{m.points_reward} pts
-                    </span>
-                  </div>
-
-                  <h3 className="font-black text-lg md:text-xl text-slate-900 leading-snug">
-                    {m.title}
-                  </h3>
-                  <p className="text-xs md:text-sm font-medium text-slate-600 mt-1.5 leading-relaxed">
-                    {m.description}
-                  </p>
+          return (
+            <div
+              key={m.id}
+              className="bg-white p-6 rounded-2xl border-2 border-zinc-900 shadow-[4px_4px_0px_#18181B] flex flex-col justify-between gap-5"
+            >
+              <div>
+                <div className="flex justify-between items-center gap-2 mb-3">
+                  <span className="text-[10px] uppercase font-black px-2.5 py-1 rounded-md bg-[#F6F5F0] border border-zinc-900 text-zinc-900">
+                    {m.type === 'challenge' ? 'Green Challenge' : 'Daily Mission'}
+                  </span>
+                  <span className="text-xs font-black bg-emerald-100 text-zinc-900 px-3 py-1 rounded-md border border-zinc-900">
+                    +{m.points_reward} pts
+                  </span>
                 </div>
 
-                {/* Area Status atau Upload Bukti Foto */}
-                <div>
-                  {sub ? (
-                    <div
-                      className={`p-3.5 rounded-2xl text-xs font-extrabold flex items-center justify-between gap-2 border ${
-                        sub.status === 'approved'
-                          ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
-                          : sub.status === 'rejected'
-                          ? 'bg-rose-50 text-rose-700 border-rose-200'
-                          : 'bg-amber-50 text-amber-800 border-amber-200'
-                      }`}
-                    >
-                      <div className="flex items-center gap-2">
-                        {sub.status === 'approved' ? (
-                          <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                        ) : sub.status === 'rejected' ? (
-                          <XCircle className="w-4 h-4 text-rose-600 shrink-0" />
-                        ) : (
-                          <Clock className="w-4 h-4 text-amber-600 shrink-0" />
-                        )}
-                        <span>
-                          {sub.status === 'approved'
-                            ? 'Disetujui! Poin sudah masuk ke akunmu 🎉'
-                            : sub.status === 'rejected'
-                            ? 'Ditolak Admin. Yuk coba unggah ulang!'
-                            : 'Menunggu verifikasi Admin Kampus...'}
-                        </span>
-                      </div>
-                    </div>
-                  ) : (
-                    <motion.label
-                      whileHover={{ scale: 1.02 }}
-                      whileTap={{ scale: 0.97 }}
-                      className="cursor-pointer bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white text-xs md:text-sm font-extrabold py-3.5 px-5 rounded-2xl shadow-md shadow-emerald-600/20 flex items-center justify-center gap-2 transition select-none"
+                <h3 className="font-black text-lg text-zinc-900 leading-snug">{m.title}</h3>
+                <p className="text-xs sm:text-sm font-medium text-zinc-600 mt-1.5 leading-relaxed">
+                  {m.description}
+                </p>
+              </div>
+
+              <div className="space-y-3">
+                {sub && (
+                  <div
+                    className={`p-3 rounded-xl text-xs font-extrabold flex items-center gap-2 border-2 ${
+                      sub.status === 'approved'
+                        ? 'bg-emerald-50 text-emerald-900 border-emerald-600'
+                        : sub.status === 'rejected'
+                        ? 'bg-rose-50 text-rose-900 border-rose-600'
+                        : 'bg-amber-50 text-amber-900 border-amber-500'
+                    }`}
+                  >
+                    {sub.status === 'approved' ? (
+                      <>
+                        <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0" />
+                        <span>Valid — Poin (+{m.points_reward} pts) telah ditambahkan!</span>
+                      </>
+                    ) : sub.status === 'rejected' ? (
+                      <>
+                        <XCircle className="w-4 h-4 text-rose-700 shrink-0" />
+                        <span>Tidak Valid — Silakan ambil atau unggah foto bukti baru.</span>
+                      </>
+                    ) : (
+                      <>
+                        <Clock className="w-4 h-4 text-amber-700 shrink-0" />
+                        <span>Menunggu Validasi Admin...</span>
+                      </>
+                    )}
+                  </div>
+                )}
+
+                {canSubmit && (
+                  <div className="grid grid-cols-2 gap-2.5">
+                    <button
+                      type="button"
+                      disabled={uploadingId === m.id}
+                      onClick={() => openLiveCamera(m)}
+                      className="bg-[#047857] hover:bg-emerald-800 text-white text-xs font-extrabold py-3 px-3 rounded-xl border-2 border-zinc-900 shadow-[2px_2px_0px_#18181B] flex items-center justify-center gap-1.5 transition cursor-pointer"
                     >
                       <Camera className="w-4 h-4" />
-                      {uploadingId === m.id ? 'Mengunggah Foto Bukti...' : 'Ambil / Unggah Foto Bukti'}
+                      Buka Kamera
+                    </button>
+
+                    <label className="cursor-pointer bg-[#F6F5F0] hover:bg-zinc-200/70 text-zinc-900 text-xs font-extrabold py-3 px-3 rounded-xl border-2 border-zinc-900 flex items-center justify-center gap-1.5 transition">
+                      <Upload className="w-4 h-4" />
+                      {uploadingId === m.id ? 'Mengunggah...' : 'Pilih Galeri'}
                       <input
                         type="file"
                         accept="image/*"
                         className="hidden"
                         disabled={uploadingId === m.id}
                         onChange={(e) => {
-                          if (e.target.files?.[0]) handleUploadProof(m.id, e.target.files[0]);
+                          const file = e.target.files?.[0];
+                          if (file) {
+                            const ext = file.name.split('.').pop() || 'jpg';
+                            uploadFileToSupabase(m.id, file, ext);
+                          }
                         }}
                       />
-                    </motion.label>
-                  )}
-                </div>
-              </motion.div>
-            );
-          })}
-        </AnimatePresence>
-
-        {filteredMissions.length === 0 && (
-          <div className="md:col-span-2 bg-white/90 p-10 rounded-[2rem] border-2 border-dashed border-emerald-200 text-center space-y-1">
-            <p className="text-sm font-extrabold text-slate-800">Belum ada misi di kategori ini.</p>
-            <p className="text-xs font-medium text-slate-500">
-              Cek kategori lainnya atau tunggu tantangan kampus berikutnya!
-            </p>
-          </div>
-        )}
-      </motion.div>
+                    </label>
+                  </div>
+                )}
+              </div>
+            </div>
+          );
+        })}
+      </div>
     </div>
   );
 }

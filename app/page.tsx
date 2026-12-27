@@ -6,20 +6,21 @@ import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
 import { motion } from 'framer-motion';
 import {
-  Sparkles,
-  GraduationCap,
-  ArrowRight,
-  Leaf,
-  Gift,
-  Brain,
+  Camera,
   Trophy,
-  Compass,
+  ArrowRight,
+  CheckCircle2,
+  Clock,
+  Ticket,
+  BookOpen,
 } from 'lucide-react';
 
 export default function DashboardPage() {
   const [profile, setProfile] = useState<any>(null);
   const [missions, setMissions] = useState<any[]>([]);
   const [vouchers, setVouchers] = useState<any[]>([]);
+  const [rank, setRank] = useState<number | null>(null);
+  const [pendingCount, setPendingCount] = useState(0);
   const router = useRouter();
 
   useEffect(() => {
@@ -30,12 +31,42 @@ export default function DashboardPage() {
         return;
       }
 
+      const currentMonthStr = new Date().toISOString().slice(0, 7);
+
       const { data: prof } = await supabase
         .from('profiles')
         .select('*')
         .eq('id', user.id)
         .single();
-      setProfile(prof);
+
+      if (prof) {
+        if (prof.current_month && prof.current_month !== currentMonthStr) {
+          await supabase
+            .from('profiles')
+            .update({ monthly_points: 0, current_month: currentMonthStr })
+            .eq('id', user.id);
+          prof.monthly_points = 0;
+          prof.current_month = currentMonthStr;
+        }
+        setProfile(prof);
+      }
+
+      const { data: allProfiles } = await supabase
+        .from('profiles')
+        .select('id, monthly_points')
+        .order('monthly_points', { ascending: false });
+
+      if (allProfiles) {
+        const myIndex = allProfiles.findIndex((p) => p.id === user.id);
+        if (myIndex !== -1) setRank(myIndex + 1);
+      }
+
+      const { count } = await supabase
+        .from('mission_submissions')
+        .select('*', { count: 'exact', head: true })
+        .eq('user_id', user.id)
+        .eq('status', 'pending');
+      setPendingCount(count || 0);
 
       const { data: miss } = await supabase
         .from('missions')
@@ -58,174 +89,149 @@ export default function DashboardPage() {
   if (!profile) {
     return (
       <div className="min-h-[70vh] flex items-center justify-center">
-        <div className="flex items-center gap-3 bg-white px-6 py-4 rounded-2xl border-2 border-emerald-100 shadow-sm text-sm font-bold text-emerald-800">
-          <span className="text-xl animate-bounce">🌱</span> Memuat dashboard JejakHijau...
+        <div className="px-5 py-3.5 rounded-xl bg-white border-2 border-zinc-900 shadow-[4px_4px_0px_#18181B] text-xs font-extrabold text-zinc-900">
+          Menyiapkan catatan Green Campus...
         </div>
       </div>
     );
   }
 
-  const points = profile.total_points || 0;
-  const levelName =
-    points >= 500
-      ? 'Eco Ambassador 👑'
-      : points >= 200
-      ? 'Campus Explorer 🌿'
-      : 'Eco Freshmen 🌱';
-
-  return (
-    <div className="space-y-7 pb-10">
-      {/* Eco Tip Banner */}
+  const totalPoints = profile.total_points || 0;
+  const monthlyPoints = profile.monthly_points || 0;
+    return (
+    <div className="space-y-8 pb-12">
       <motion.div
-        initial={{ opacity: 0, y: -10 }}
+        initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.35 }}
-        className="bg-white/95 backdrop-blur-md border-2 border-emerald-100 p-4 rounded-2xl shadow-xs flex items-center gap-3 text-xs md:text-sm font-medium text-slate-700"
+        transition={{ duration: 0.3 }}
+        className="bg-white p-6 md:p-9 rounded-2xl border-2 border-zinc-900 shadow-[5px_5px_0px_#18181B] flex flex-col lg:flex-row lg:items-center justify-between gap-6"
       >
-        <span className="text-xl shrink-0">🌎</span>
-        <p>
-          <strong className="font-extrabold text-emerald-800">Eco Tip Kampus Hari Ini:</strong>{' '}
-          Bawa tumbler isi ulang ke kampus dan manfaatkan dispenser air gratis di setiap gedung fakultas!
-        </p>
-      </motion.div>
-
-      {/* Hero Banner Utama */}
-      <motion.div
-        initial={{ opacity: 0, y: 18 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.45, ease: 'easeOut' }}
-        className="relative overflow-hidden bg-gradient-to-br from-emerald-50 via-teal-50 to-lime-50 p-7 md:p-10 rounded-[2rem] border-2 border-emerald-100 shadow-xl shadow-emerald-900/5 flex flex-col md:flex-row items-start md:items-center justify-between gap-6"
-      >
-        <div className="space-y-3 max-w-xl">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/90 text-emerald-800 text-[11px] font-extrabold tracking-wide uppercase border border-emerald-100">
-            <GraduationCap className="w-3.5 h-3.5" />
-            Campus Green Tourism
+        <div className="space-y-2.5 max-w-xl">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-emerald-100 border border-zinc-900 text-zinc-900 text-[11px] font-black uppercase tracking-wider">
+            <span className="w-2 h-2 rounded-full bg-emerald-600 animate-pulse" />
+            Campus Green Tourism Log
           </div>
 
-          <h1 className="text-2xl md:text-4xl font-black text-slate-900 tracking-tight leading-tight">
-            Halo, <span className="text-emerald-600">{profile.nama_pengguna}</span>! 👋
+          <h1 className="text-2xl sm:text-3xl md:text-4xl font-black text-zinc-900 tracking-tight leading-tight">
+            Halo, {profile.nama_pengguna}.
           </h1>
 
-          <p className="text-xs md:text-sm font-medium text-slate-600 leading-relaxed">
-            Jadilah mahasiswa pelopor wisata hijau di kampus! Selesaikan misi harian, jawab kuis ramah lingkungan, dan tukarkan poinmu dengan hadiah menarik.
+          <p className="text-xs sm:text-sm font-medium text-zinc-600 leading-relaxed">
+            Dokumentasikan aksi ramah lingkungan di sekitar kampus lewat kamera, tunggu validasi admin, dan kumpulkan poin untuk klasemen bulanan serta voucher kantin.
           </p>
 
           <div className="flex flex-wrap items-center gap-3 pt-2">
             <Link
               href="/missions"
-              className="bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-extrabold px-5 py-3 rounded-2xl text-xs md:text-sm shadow-lg shadow-emerald-600/20 flex items-center gap-2 transition"
+              className="bg-[#047857] hover:bg-emerald-800 text-white font-extrabold px-5 py-3 rounded-xl text-xs sm:text-sm border-2 border-zinc-900 shadow-[3px_3px_0px_#18181B] active:translate-x-[1px] active:translate-y-[1px] flex items-center gap-2 transition"
             >
-              <Sparkles className="w-4 h-4" />
-              Mulai Misi Hari Ini
+              <Camera className="w-4 h-4" />
+              Ambil Foto Misi
               <ArrowRight className="w-4 h-4" />
             </Link>
 
             <Link
-              href="/quiz"
-              className="bg-white hover:bg-emerald-50 text-emerald-800 border-2 border-emerald-200 font-extrabold px-5 py-3 rounded-2xl text-xs md:text-sm flex items-center gap-2 transition"
+              href="/leaderboard"
+              className="bg-[#F6F5F0] hover:bg-zinc-200/70 text-zinc-900 font-extrabold px-5 py-3 rounded-xl text-xs sm:text-sm border-2 border-zinc-900 flex items-center gap-2 transition"
             >
-              <Brain className="w-4 h-4 text-emerald-600" />
-              Main Green Quiz
+              <Trophy className="w-4 h-4 text-amber-600" />
+              Lihat Klasemen
             </Link>
           </div>
         </div>
 
-        {/* Maskot & Kartu Level Mahasiswa */}
-        <motion.div
-          animate={{ y: [0, -6, 0] }}
-          transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
-          className="bg-white/95 backdrop-blur-md p-5 rounded-3xl border-2 border-emerald-100 shadow-md flex items-center gap-4 self-stretch md:self-auto"
-        >
-          <div className="w-16 h-16 bg-gradient-to-tr from-emerald-500 to-lime-400 rounded-2xl flex flex-col items-center justify-center shadow-md shadow-emerald-500/20 shrink-0 select-none">
-            <span className="text-3xl">🌱</span>
-            <span className="text-[10px] font-black text-emerald-950">• ◡ •</span>
+        <div className="bg-[#F6F5F0] p-5 rounded-xl border-2 border-zinc-900 min-w-[240px] space-y-3">
+          <div className="flex items-center justify-between border-b border-zinc-300 pb-2.5">
+            <span className="text-[11px] font-black uppercase tracking-wider text-zinc-500">
+              Peringkat Bulan Ini
+            </span>
+            <span className="text-lg font-black text-zinc-900">
+              {rank ? `#${rank}` : '-'}
+            </span>
           </div>
-          <div>
-            <p className="text-[10px] font-extrabold text-emerald-700 uppercase tracking-wider">
-              Status Explorer
-            </p>
-            <p className="text-base font-black text-slate-900 mt-0.5">{levelName}</p>
-            <p className="text-xs font-bold text-slate-500 mt-1">
-              Saldo: <span className="text-emerald-600 font-black">{points} pts</span>
-            </p>
+
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] font-black uppercase tracking-wider text-zinc-500">
+              Poin Bulanan
+            </span>
+            <span className="text-base font-black text-[#047857]">{monthlyPoints} pts</span>
           </div>
-        </motion.div>
+
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] font-black uppercase tracking-wider text-zinc-500">
+              Saldo Akumulasi
+            </span>
+            <span className="text-base font-black text-zinc-900">{totalPoints} pts</span>
+          </div>
+        </div>
       </motion.div>
 
-      {/* 4 Kartu Statistik Utama */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {[
           {
-            label: 'Total Poin Kamu',
-            value: `${points} pts`,
-            icon: '⭐',
-            bg: 'bg-amber-50 border-amber-100',
-            text: 'text-amber-900',
+            label: 'Saldo Akumulasi',
+            value: `${totalPoints} pts`,
+            sub: 'Siap ditukar voucher',
+            icon: CheckCircle2,
+            accent: 'text-[#047857]',
           },
           {
-            label: 'Misi Aktif Kampus',
-            value: `${missions.length} Misi`,
-            icon: '🌿',
-            bg: 'bg-emerald-50 border-emerald-100',
-            text: 'text-emerald-900',
+            label: 'Poin Bulan Ini',
+            value: `${monthlyPoints} pts`,
+            sub: 'Reset tiap awal bulan',
+            icon: Trophy,
+            accent: 'text-amber-600',
           },
           {
-            label: 'Voucher Tersedia',
-            value: `${vouchers.length} Hadiah`,
-            icon: '🎁',
-            bg: 'bg-teal-50 border-teal-100',
-            text: 'text-teal-900',
+            label: 'Menunggu Validasi',
+            value: `${pendingCount} Foto`,
+            sub: 'Diperiksa oleh admin',
+            icon: Clock,
+            accent: 'text-blue-700',
           },
           {
-            label: 'Peran Akun',
-            value: profile.role === 'admin' ? 'Admin' : 'Mahasiswa',
-            icon: '🎓',
-            bg: 'bg-lime-50 border-lime-200',
-            text: 'text-lime-900',
+            label: 'Katalog Hadiah',
+            value: `${vouchers.length} Item`,
+            sub: 'Voucher & merchandise',
+            icon: Ticket,
+            accent: 'text-zinc-900',
           },
-        ].map((stat, idx) => (
-          <motion.div
-            key={idx}
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.35, delay: idx * 0.06 }}
-            whileHover={{ y: -3 }}
-            className="bg-white/95 p-5 rounded-[1.75rem] border-2 border-emerald-100/80 shadow-sm flex items-center gap-3.5"
-          >
-            <div className={`w-12 h-12 rounded-2xl border flex items-center justify-center text-2xl shrink-0 ${stat.bg}`}>
-              {stat.icon}
-            </div>
-            <div>
-              <p className="text-[11px] font-extrabold text-slate-500 uppercase tracking-wide">
-                {stat.label}
-              </p>
-              <p className={`text-lg md:text-xl font-black mt-0.5 ${stat.text}`}>
-                {stat.value}
-              </p>
-            </div>
-          </motion.div>
-        ))}
+        ].map((card, i) => {
+          const Icon = card.icon;
+          return (
+            <motion.div
+              key={i}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.25, delay: i * 0.05 }}
+              className="bg-white p-5 rounded-2xl border-2 border-zinc-900 shadow-[3px_3px_0px_#18181B] flex flex-col justify-between gap-3"
+            >
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-extrabold uppercase tracking-wider text-zinc-500">
+                  {card.label}
+                </span>
+                <Icon className={`w-4 h-4 ${card.accent}`} />
+              </div>
+              <div>
+                <p className={`text-xl sm:text-2xl font-black ${card.accent}`}>{card.value}</p>
+                <p className="text-[11px] font-semibold text-zinc-500 mt-0.5">{card.sub}</p>
+              </div>
+            </motion.div>
+          );
+        })}
       </div>
 
-      {/* Dua Kolom Bawah: Misi Hari Ini & Voucher Pilihan */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Daftar Misi Hari Ini */}
-        <motion.div
-          initial={{ opacity: 0, y: 18 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4, delay: 0.15 }}
-          className="bg-white/95 p-6 md:p-7 rounded-[2rem] border-2 border-emerald-100/90 shadow-lg shadow-emerald-900/5 space-y-4"
-        >
-          <div className="flex justify-between items-center pb-3 border-b border-emerald-50">
-            <div className="flex items-center gap-2">
-              <Compass className="w-5 h-5 text-emerald-600" />
-              <h2 className="font-black text-lg text-slate-900">Misi Kampus Hari Ini</h2>
-            </div>
+        <div className="bg-white p-6 rounded-2xl border-2 border-zinc-900 shadow-[4px_4px_0px_#18181B] space-y-4">
+          <div className="flex justify-between items-center pb-3 border-b-2 border-zinc-100">
+            <h2 className="font-black text-base sm:text-lg text-zinc-900">
+              Misi Kampus Tersedia
+            </h2>
             <Link
               href="/missions"
-              className="text-xs font-extrabold text-emerald-700 hover:text-emerald-800 hover:underline"
+              className="text-xs font-extrabold text-[#047857] hover:underline"
             >
-              Lihat semua →
+              Buka Kamera Misi →
             </Link>
           </div>
 
@@ -233,44 +239,37 @@ export default function DashboardPage() {
             {missions.map((m) => (
               <div
                 key={m.id}
-                className="p-4 bg-slate-50/80 hover:bg-emerald-50/60 border border-slate-200/70 rounded-2xl flex justify-between items-center gap-3 transition"
+                className="p-4 bg-[#F6F5F0] rounded-xl border border-zinc-300 flex justify-between items-center gap-3"
               >
-                <div className="space-y-0.5">
-                  <p className="font-extrabold text-sm text-slate-900">{m.title}</p>
-                  <p className="text-xs font-medium text-slate-500 line-clamp-1">
+                <div>
+                  <p className="font-extrabold text-sm text-zinc-900">{m.title}</p>
+                  <p className="text-xs font-medium text-zinc-600 line-clamp-1 mt-0.5">
                     {m.description}
                   </p>
                 </div>
-                <span className="text-xs font-black bg-emerald-100 text-emerald-800 px-3 py-1 rounded-full shrink-0 border border-emerald-200">
+                <span className="text-xs font-black bg-emerald-100 text-zinc-900 px-3 py-1 rounded-lg border border-zinc-900 shrink-0">
                   +{m.points_reward} pts
                 </span>
               </div>
             ))}
             {missions.length === 0 && (
-              <p className="text-xs font-medium text-slate-500 text-center py-4">
+              <p className="text-xs font-medium text-zinc-500 text-center py-4">
                 Belum ada misi aktif saat ini.
               </p>
             )}
           </div>
-        </motion.div>
+        </div>
 
-        {/* Daftar Voucher Pilihan */}
-        <motion.div
-          initial={{ opacity: 0, y: 18 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4, delay: 0.2 }}
-          className="bg-white/95 p-6 md:p-7 rounded-[2rem] border-2 border-emerald-100/90 shadow-lg shadow-emerald-900/5 space-y-4"
-        >
-          <div className="flex justify-between items-center pb-3 border-b border-emerald-50">
-            <div className="flex items-center gap-2">
-              <Trophy className="w-5 h-5 text-amber-500" />
-              <h2 className="font-black text-lg text-slate-900">Voucher Pilihan Kampus</h2>
-            </div>
+        <div className="bg-white p-6 rounded-2xl border-2 border-zinc-900 shadow-[4px_4px_0px_#18181B] space-y-4">
+          <div className="flex justify-between items-center pb-3 border-b-2 border-zinc-100">
+            <h2 className="font-black text-base sm:text-lg text-zinc-900">
+              Voucher &amp; Edukasi
+            </h2>
             <Link
               href="/vouchers"
-              className="text-xs font-extrabold text-emerald-700 hover:text-emerald-800 hover:underline"
+              className="text-xs font-extrabold text-[#047857] hover:underline"
             >
-              Tukar poin →
+              Katalog Lengkap →
             </Link>
           </div>
 
@@ -278,26 +277,37 @@ export default function DashboardPage() {
             {vouchers.map((v) => (
               <div
                 key={v.id}
-                className="p-4 bg-slate-50/80 hover:bg-amber-50/50 border border-slate-200/70 rounded-2xl flex justify-between items-center gap-3 transition"
+                className="p-4 bg-[#F6F5F0] rounded-xl border border-zinc-300 flex justify-between items-center gap-3"
               >
-                <div className="space-y-0.5">
-                  <p className="font-extrabold text-sm text-slate-900">{v.title}</p>
-                  <p className="text-xs font-medium text-slate-500">
-                    Sisa stok: <strong className="text-slate-700">{v.stock}</strong>
+                <div>
+                  <p className="font-extrabold text-sm text-zinc-900">{v.title}</p>
+                  <p className="text-xs font-medium text-zinc-600 mt-0.5">
+                    Sisa stok: <strong className="text-zinc-900">{v.stock}</strong>
                   </p>
                 </div>
-                <span className="text-xs font-black bg-amber-100 text-amber-900 px-3 py-1 rounded-full shrink-0 border border-amber-200">
+                <span className="text-xs font-black bg-amber-200 text-zinc-900 px-3 py-1 rounded-lg border border-zinc-900 shrink-0">
                   {v.points_cost} pts
                 </span>
               </div>
             ))}
             {vouchers.length === 0 && (
-              <p className="text-xs font-medium text-slate-500 text-center py-4">
+              <p className="text-xs font-medium text-zinc-500 text-center py-4">
                 Belum ada voucher tersedia.
               </p>
             )}
           </div>
-        </motion.div>
+
+          <Link
+            href="/quiz"
+            className="mt-2 p-3.5 rounded-xl bg-zinc-900 text-white flex items-center justify-between text-xs font-extrabold hover:bg-zinc-800 transition"
+          >
+            <span className="flex items-center gap-2">
+              <BookOpen className="w-4 h-4 text-emerald-400" />
+              Tambah poin instan lewat Eco Quiz Kampus
+            </span>
+            <span>Mulai →</span>
+          </Link>
+        </div>
       </div>
     </div>
   );
