@@ -2,8 +2,9 @@
 
 import { useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
+import { motion } from 'framer-motion';
 import { Trophy, CalendarClock, Medal } from 'lucide-react';
-import { ClickableSprout } from '@/components/BotanicalDecor';
+import { BotanicalCorner, ClickableSprout } from '@/components/BotanicalDecor';
 
 export default function LeaderboardPage() {
   const [leaders, setLeaders] = useState<any[]>([]);
@@ -60,115 +61,125 @@ export default function LeaderboardPage() {
 
   return (
     <div className="space-y-8 pb-12">
-      <div className="bg-white p-6 md:p-8 rounded-2xl border-2 border-[#064E3B] shadow-[4px_4px_0px_#064E3B] flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="space-y-1.5">
+      <div className="relative overflow-hidden bg-white p-7 md:p-9 rounded-[2rem] border border-[#DCE4DC] shadow-[0_12px_40px_rgba(13,36,28,0.04)] flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="space-y-2 relative z-10">
           <ClickableSprout label={`Periode ${monthLabel}`} />
-          <h1 className="text-2xl sm:text-3xl font-black text-[#064E3B] tracking-tight pt-1">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#0D241C] tracking-tight">
             Leaderboard Mahasiswa PNB
           </h1>
-          <p className="text-xs sm:text-sm font-medium text-[#064E3B]/75">
+          <p className="text-xs sm:text-sm font-medium text-[#0D241C]/65">
             Klasemen dihitung berdasarkan poin valid yang terkumpul selama bulan berjalan.
           </p>
         </div>
 
-        <div className="px-4 py-3 rounded-xl bg-[#FEF3C7] border-2 border-[#064E3B] flex items-center gap-3 self-start md:self-auto">
-          <CalendarClock className="w-5 h-5 text-[#064E3B] shrink-0" />
+        <div className="relative z-10 px-4 py-3.5 rounded-2xl bg-[#F7F5EE] border border-[#E4E0D5] flex items-center gap-3 self-start md:self-auto">
+          <span className="w-9 h-9 rounded-xl bg-amber-100/80 flex items-center justify-center text-amber-800 shrink-0">
+            <CalendarClock className="w-5 h-5" />
+          </span>
           <div>
-            <p className="text-[10px] font-black uppercase tracking-wider text-[#064E3B]/75">
+            <p className="text-[10px] font-bold uppercase tracking-wider text-[#0D241C]/55">
               Reset Klasemen
             </p>
-            <p className="text-xs font-black text-[#064E3B]">{daysLeft} hari lagi (Tgl 1)</p>
+            <p className="text-xs font-extrabold text-[#0D241C]">{daysLeft} hari lagi (Tgl 1)</p>
           </div>
+        </div>
+
+        <div className="hidden xl:block absolute -bottom-4 -right-4 opacity-45 pointer-events-none">
+          <BotanicalCorner />
         </div>
       </div>
 
       {/* Podium 3 Besar */}
       {topThree.length > 0 && (
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
           {topThree.map((student, idx) => {
-            const badges = [
-              { label: 'Peringkat #1', bg: 'bg-[#FEF3C7]' },
-              { label: 'Peringkat #2', bg: 'bg-[#D1FAE5]' },
-              { label: 'Peringkat #3', bg: 'bg-[#F6F5F0]' },
+            const styles = [
+              { label: 'Peringkat #1', badge: 'bg-amber-100/90 text-amber-900 border-amber-200', ring: 'border-amber-300/70' },
+              { label: 'Peringkat #2', badge: 'bg-[#E6F4EE] text-[#0D6E4F] border-[#0D6E4F]/20', ring: 'border-[#DCE4DC]' },
+              { label: 'Peringkat #3', badge: 'bg-[#F7F5EE] text-[#0D241C] border-[#E4E0D5]', ring: 'border-[#DCE4DC]' },
             ];
             return (
-              <div
+              <motion.div
                 key={student.id}
-                className="bg-white p-5 rounded-2xl border-2 border-[#064E3B] shadow-[4px_4px_0px_#064E3B] flex flex-col justify-between gap-3"
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.3, delay: idx * 0.06 }}
+                whileHover={{ y: -3 }}
+                className={`bg-white p-6 rounded-[2rem] border ${styles[idx].ring} shadow-[0_8px_30px_rgba(13,36,28,0.03)] flex flex-col justify-between gap-4`}
               >
                 <div className="flex items-center justify-between">
                   <span
-                    className={`px-2.5 py-1 rounded-md text-[11px] font-black border border-[#064E3B] text-[#064E3B] ${badges[idx].bg}`}
+                    className={`px-3 py-1 rounded-full text-[11px] font-extrabold border ${styles[idx].badge}`}
                   >
-                    {badges[idx].label}
+                    {styles[idx].label}
                   </span>
                   <Trophy
-                    className={`w-5 h-5 ${idx === 0 ? 'text-amber-500' : 'text-[#047857]'}`}
+                    className={`w-5 h-5 ${idx === 0 ? 'text-amber-500' : 'text-[#0D6E4F]/60'}`}
                   />
                 </div>
 
                 <div>
-                  <p className="font-black text-base text-[#064E3B] truncate">
+                  <p className="font-extrabold text-base text-[#0D241C] truncate">
                     {student.nama_pengguna || 'Mahasiswa PNB'}
                   </p>
-                  <p className="text-[11px] font-bold text-[#047857] truncate">
+                  <p className="text-xs font-semibold text-[#0D6E4F] truncate mt-0.5">
                     {student.faculty || 'Politeknik Negeri Bali'}
                   </p>
                 </div>
 
-                <div className="pt-2 border-t border-[#EDE8DF] flex items-baseline justify-between">
-                  <span className="text-[11px] font-bold text-[#064E3B]/70">Skor Bulan Ini</span>
-                  <span className="text-xl font-black text-[#047857]">
+                <div className="pt-3 border-t border-[#EFECE4] flex items-baseline justify-between">
+                  <span className="text-[11px] font-bold text-[#0D241C]/55">Skor Bulan Ini</span>
+                  <span className="text-xl font-extrabold text-[#0D6E4F]">
                     {student.monthly_points || 0} pts
                   </span>
                 </div>
-              </div>
+              </motion.div>
             );
           })}
         </div>
       )}
 
-      {/* Klasemen Lengkap */}
-      <div className="bg-white rounded-2xl border-2 border-[#064E3B] shadow-[4px_4px_0px_#064E3B] overflow-hidden">
-        <div className="p-4 border-b-2 border-[#064E3B] bg-[#F6F5F0] flex items-center justify-between">
-          <span className="text-xs font-black uppercase tracking-wider text-[#064E3B] flex items-center gap-2">
-            <Medal className="w-4 h-4 text-[#047857]" />
+      {/* Tabel Klasemen Lengkap */}
+      <div className="bg-white rounded-[2rem] border border-[#DCE4DC] shadow-[0_8px_30px_rgba(13,36,28,0.03)] overflow-hidden">
+        <div className="px-6 py-4 border-b border-[#EFECE4] bg-[#F7F5EE]/70 flex items-center justify-between">
+          <span className="text-xs font-extrabold uppercase tracking-wider text-[#0D241C] flex items-center gap-2">
+            <Medal className="w-4 h-4 text-[#0D6E4F]" />
             Klasemen Lengkap Mahasiswa PNB
           </span>
-          <span className="text-xs font-bold text-[#064E3B]/75">{leaders.length} Peserta</span>
+          <span className="text-xs font-bold text-[#0D241C]/60">{leaders.length} Peserta</span>
         </div>
 
-        <div className="divide-y divide-[#EDE8DF]">
+        <div className="divide-y divide-[#EFECE4]">
           {leaders.map((item, idx) => {
             const isMe = item.id === currentUserId;
             return (
               <div
                 key={item.id}
-                className={`px-5 py-4 flex items-center justify-between gap-4 ${
-                  isMe ? 'bg-[#D1FAE5]/60' : 'hover:bg-[#F6F5F0]/60'
+                className={`px-6 py-4 flex items-center justify-between gap-4 transition ${
+                  isMe ? 'bg-[#E6F4EE]/55' : 'hover:bg-[#F7F5EE]/50'
                 }`}
               >
                 <div className="flex items-center gap-4 min-w-0">
-                  <span className="w-8 h-8 rounded-lg bg-[#064E3B] text-white font-black text-xs flex items-center justify-center shrink-0">
+                  <span className="w-8 h-8 rounded-xl bg-[#0D6E4F] text-white font-extrabold text-xs flex items-center justify-center shrink-0">
                     {idx + 1}
                   </span>
                   <div className="truncate">
-                    <p className="font-extrabold text-sm text-[#064E3B] truncate">
+                    <p className="font-bold text-sm text-[#0D241C] truncate">
                       {item.nama_pengguna || 'Mahasiswa PNB'}{' '}
                       {isMe && (
-                        <span className="ml-1.5 text-[10px] font-black px-2 py-0.5 rounded bg-[#047857] text-white">
+                        <span className="ml-1.5 text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-[#0D6E4F] text-white">
                           Kamu
                         </span>
                       )}
                     </p>
-                    <p className="text-[11px] font-semibold text-[#064E3B]/65 truncate">
-                      {item.faculty || 'Politeknik Negeri Bali'} • Total: {item.total_points || 0} pts
+                    <p className="text-[11px] font-medium text-[#0D241C]/55 truncate">
+                      {item.faculty || 'Politeknik Negeri Bali'} · Total: {item.total_points || 0} pts
                     </p>
                   </div>
                 </div>
 
                 <div className="text-right shrink-0">
-                  <span className="text-sm sm:text-base font-black text-[#047857]">
+                  <span className="text-sm sm:text-base font-extrabold text-[#0D6E4F]">
                     {item.monthly_points || 0} pts
                   </span>
                 </div>

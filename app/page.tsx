@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
+import { motion } from 'framer-motion';
 import {
   Camera,
   Trophy,
@@ -90,8 +91,8 @@ export default function DashboardPage() {
   if (!profile) {
     return (
       <div className="min-h-[70vh] flex items-center justify-center">
-        <div className="px-5 py-3.5 rounded-xl bg-white border-2 border-[#064E3B] shadow-[4px_4px_0px_#064E3B] text-xs font-extrabold text-[#064E3B]">
-          Memuat catatan Green Campus PNB...
+        <div className="px-6 py-4 rounded-2xl bg-white border border-[#DCE4DC] shadow-sm text-xs font-bold text-[#0D6E4F]">
+          Menyiapkan catatan Green Campus PNB...
         </div>
       </div>
     );
@@ -101,75 +102,81 @@ export default function DashboardPage() {
   const monthlyPoints = profile.monthly_points || 0;
   return (
     <div className="space-y-8 pb-12">
-      {/* Hero Banner Editorial */}
-      <div className="relative overflow-hidden bg-white p-6 md:p-9 rounded-2xl border-2 border-[#064E3B] shadow-[5px_5px_0px_#064E3B] flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+      {/* Hero Banner Botanical Luxury */}
+      <motion.div
+        initial={{ opacity: 0, y: 14 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.35 }}
+        className="relative overflow-hidden bg-white p-7 md:p-10 rounded-[2rem] border border-[#DCE4DC] shadow-[0_12px_40px_rgba(13,36,28,0.04)] flex flex-col lg:flex-row lg:items-center justify-between gap-6"
+      >
         <div className="space-y-3 max-w-xl relative z-10">
           <div className="flex flex-wrap items-center gap-2">
             <ClickableSprout label="Politeknik Negeri Bali" />
             {profile.faculty && (
-              <span className="px-2.5 py-1 rounded-md bg-[#F6F5F0] border border-[#064E3B] text-[11px] font-extrabold text-[#064E3B]">
+              <span className="px-3 py-1 rounded-full bg-[#F7F5EE] border border-[#E4E0D5] text-[11px] font-bold text-[#0D241C]/80">
                 {profile.faculty}
               </span>
             )}
           </div>
 
-          <h1 className="text-2xl sm:text-3xl md:text-4xl font-black text-[#064E3B] tracking-tight leading-tight">
-            Halo, {profile.nama_pengguna}.
+          <h1 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-[#0D241C] tracking-tight leading-tight">
+            Halo, <span className="text-[#0D6E4F]">{profile.nama_pengguna}</span>.
           </h1>
 
-          <p className="text-xs sm:text-sm font-medium text-[#064E3B]/75 leading-relaxed">
+          <p className="text-xs sm:text-sm font-medium text-[#0D241C]/65 leading-relaxed">
             Jelajahi ruang hijau kawasan Bukit Jimbaran PNB, dokumentasikan aksi ramah lingkungan lewat kamera, dan tukarkan poinmu di Kopma maupun kantin kampus.
           </p>
 
-          <div className="flex flex-wrap items-center gap-3 pt-1">
+          <div className="flex flex-wrap items-center gap-3 pt-2">
             <Link
               href="/missions"
-              className="bg-[#047857] hover:bg-[#065F46] text-white font-extrabold px-5 py-3 rounded-xl text-xs sm:text-sm border-2 border-[#064E3B] shadow-[3px_3px_0px_#064E3B] flex items-center gap-2 transition"
+              className="bg-gradient-to-r from-[#0D6E4F] to-[#0A573E] hover:from-[#0A573E] hover:to-[#07422F] text-white font-bold px-5 py-3 rounded-2xl text-xs sm:text-sm shadow-md shadow-[#0D6E4F]/20 flex items-center gap-2 transition"
             >
-              <Camera className="w-4 h-4" />
+              <Camera className="w-4 h-4 text-[#A7F3D0]" />
               Ambil Foto Misi
               <ArrowRight className="w-4 h-4" />
             </Link>
 
             <Link
               href="/explore"
-              className="bg-[#F6F5F0] hover:bg-[#EDE8DF] text-[#064E3B] font-extrabold px-5 py-3 rounded-xl text-xs sm:text-sm border-2 border-[#064E3B] flex items-center gap-2 transition"
+              className="bg-[#F7F5EE] hover:bg-[#EFECE4] text-[#0D241C] font-bold px-5 py-3 rounded-2xl text-xs sm:text-sm border border-[#DCE4DC] flex items-center gap-2 transition"
             >
-              <MapPin className="w-4 h-4 text-[#047857]" />
+              <MapPin className="w-4 h-4 text-[#0D6E4F]" />
               Jelajah Spot PNB
             </Link>
           </div>
         </div>
 
-        <div className="relative z-10 bg-[#F6F5F0] p-5 rounded-xl border-2 border-[#064E3B] min-w-[245px] space-y-3">
-          <div className="flex items-center justify-between border-b border-[#064E3B]/20 pb-2.5">
-            <span className="text-[11px] font-black uppercase tracking-wider text-[#064E3B]/70">
+        {/* Kartu Ringkasan Peringkat & Poin */}
+        <div className="relative z-10 bg-gradient-to-br from-[#F7F5EE] to-[#E6F4EE]/60 p-6 rounded-3xl border border-[#DCE4DC] min-w-[255px] space-y-3.5">
+          <div className="flex items-center justify-between border-b border-[#DCE4DC] pb-3">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-[#0D241C]/60">
               Peringkat Bulan Ini
             </span>
-            <span className="text-lg font-black text-[#064E3B]">
+            <span className="text-xl font-extrabold text-[#0D241C]">
               {rank ? `#${rank}` : '-'}
             </span>
           </div>
 
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-black uppercase tracking-wider text-[#064E3B]/70">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-[#0D241C]/60">
               Poin Bulanan
             </span>
-            <span className="text-base font-black text-[#047857]">{monthlyPoints} pts</span>
+            <span className="text-base font-extrabold text-[#0D6E4F]">{monthlyPoints} pts</span>
           </div>
 
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-black uppercase tracking-wider text-[#064E3B]/70">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-[#0D241C]/60">
               Saldo Akumulasi
             </span>
-            <span className="text-base font-black text-[#064E3B]">{totalPoints} pts</span>
+            <span className="text-base font-extrabold text-[#0D241C]">{totalPoints} pts</span>
           </div>
         </div>
 
-        <div className="hidden xl:block absolute -bottom-4 -right-4 opacity-50 pointer-events-none">
+        <div className="hidden xl:block absolute -bottom-3 -right-3 opacity-60">
           <BotanicalCorner />
         </div>
-      </div>
+      </motion.div>
 
       {/* 4 Kartu Statistik */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
@@ -179,14 +186,16 @@ export default function DashboardPage() {
             value: `${totalPoints} pts`,
             sub: 'Siap ditukar voucher',
             icon: CheckCircle2,
-            accent: 'text-[#047857]',
+            accent: 'text-[#0D6E4F]',
+            badgeBg: 'bg-[#E6F4EE]',
           },
           {
             label: 'Poin Bulan Ini',
             value: `${monthlyPoints} pts`,
-            sub: 'Reset tiap tgl 1',
+            sub: 'Reset otomatis tgl 1',
             icon: Trophy,
-            accent: 'text-[#064E3B]',
+            accent: 'text-[#0D241C]',
+            badgeBg: 'bg-[#F7F5EE]',
           },
           {
             label: 'Menunggu Validasi',
@@ -194,46 +203,54 @@ export default function DashboardPage() {
             sub: 'Diperiksa admin PNB',
             icon: Clock,
             accent: 'text-amber-700',
+            badgeBg: 'bg-amber-50',
           },
           {
             label: 'Voucher Kampus',
             value: `${vouchers.length} Item`,
             sub: 'Kopma & kantin PNB',
             icon: Ticket,
-            accent: 'text-[#064E3B]',
+            accent: 'text-[#0D6E4F]',
+            badgeBg: 'bg-[#E6F4EE]',
           },
         ].map((card, i) => {
           const Icon = card.icon;
           return (
-            <div
+            <motion.div
               key={i}
-              className="bg-white p-5 rounded-2xl border-2 border-[#064E3B] shadow-[3px_3px_0px_#064E3B] flex flex-col justify-between gap-3"
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.3, delay: i * 0.05 }}
+              whileHover={{ y: -2 }}
+              className="bg-white p-5 rounded-3xl border border-[#DCE4DC] shadow-[0_6px_24px_rgba(13,36,28,0.03)] flex flex-col justify-between gap-3.5"
             >
               <div className="flex items-center justify-between">
-                <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#064E3B]/70">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-[#0D241C]/55">
                   {card.label}
                 </span>
-                <Icon className={`w-4 h-4 ${card.accent}`} />
+                <span className={`w-8 h-8 rounded-xl ${card.badgeBg} flex items-center justify-center`}>
+                  <Icon className={`w-4 h-4 ${card.accent}`} />
+                </span>
               </div>
               <div>
-                <p className={`text-xl sm:text-2xl font-black ${card.accent}`}>{card.value}</p>
-                <p className="text-[11px] font-semibold text-[#064E3B]/65 mt-0.5">{card.sub}</p>
+                <p className={`text-xl sm:text-2xl font-extrabold ${card.accent}`}>{card.value}</p>
+                <p className="text-[11px] font-medium text-[#0D241C]/55 mt-0.5">{card.sub}</p>
               </div>
-            </div>
+            </motion.div>
           );
         })}
       </div>
 
       {/* Dua Kolom Bawah */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="bg-white p-6 rounded-2xl border-2 border-[#064E3B] shadow-[4px_4px_0px_#064E3B] space-y-4">
-          <div className="flex justify-between items-center pb-3 border-b-2 border-[#EDE8DF]">
-            <h2 className="font-black text-base sm:text-lg text-[#064E3B]">
+        <div className="bg-white p-6 md:p-7 rounded-[2rem] border border-[#DCE4DC] shadow-[0_8px_30px_rgba(13,36,28,0.03)] space-y-4">
+          <div className="flex justify-between items-center pb-3 border-b border-[#EFECE4]">
+            <h2 className="font-extrabold text-base sm:text-lg text-[#0D241C]">
               Misi Kampus PNB Aktif
             </h2>
             <Link
               href="/missions"
-              className="text-xs font-extrabold text-[#047857] hover:underline"
+              className="text-xs font-bold text-[#0D6E4F] hover:underline"
             >
               Buka Kamera Misi →
             </Link>
@@ -243,15 +260,15 @@ export default function DashboardPage() {
             {missions.map((m) => (
               <div
                 key={m.id}
-                className="p-4 bg-[#F6F5F0] rounded-xl border border-[#064E3B]/30 flex justify-between items-center gap-3"
+                className="p-4 bg-[#F7F5EE]/80 hover:bg-[#E6F4EE]/50 rounded-2xl border border-[#E4E0D5] flex justify-between items-center gap-3 transition"
               >
                 <div>
-                  <p className="font-extrabold text-sm text-[#064E3B]">{m.title}</p>
-                  <p className="text-xs font-medium text-[#064E3B]/70 line-clamp-1 mt-0.5">
+                  <p className="font-bold text-sm text-[#0D241C]">{m.title}</p>
+                  <p className="text-xs font-medium text-[#0D241C]/60 line-clamp-1 mt-0.5">
                     {m.description}
                   </p>
                 </div>
-                <span className="text-xs font-black bg-[#D1FAE5] text-[#064E3B] px-3 py-1 rounded-lg border border-[#064E3B] shrink-0">
+                <span className="text-xs font-extrabold bg-[#E6F4EE] text-[#0D6E4F] px-3 py-1 rounded-full shrink-0 border border-[#0D6E4F]/15">
                   +{m.points_reward} pts
                 </span>
               </div>
@@ -259,14 +276,14 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        <div className="bg-white p-6 rounded-2xl border-2 border-[#064E3B] shadow-[4px_4px_0px_#064E3B] space-y-4">
-          <div className="flex justify-between items-center pb-3 border-b-2 border-[#EDE8DF]">
-            <h2 className="font-black text-base sm:text-lg text-[#064E3B]">
+        <div className="bg-white p-6 md:p-7 rounded-[2rem] border border-[#DCE4DC] shadow-[0_8px_30px_rgba(13,36,28,0.03)] space-y-4">
+          <div className="flex justify-between items-center pb-3 border-b border-[#EFECE4]">
+            <h2 className="font-extrabold text-base sm:text-lg text-[#0D241C]">
               Voucher Kopma &amp; Kantin
             </h2>
             <Link
               href="/vouchers"
-              className="text-xs font-extrabold text-[#047857] hover:underline"
+              className="text-xs font-bold text-[#0D6E4F] hover:underline"
             >
               Katalog Lengkap →
             </Link>
@@ -276,15 +293,15 @@ export default function DashboardPage() {
             {vouchers.map((v) => (
               <div
                 key={v.id}
-                className="p-4 bg-[#F6F5F0] rounded-xl border border-[#064E3B]/30 flex justify-between items-center gap-3"
+                className="p-4 bg-[#F7F5EE]/80 hover:bg-amber-50/40 rounded-2xl border border-[#E4E0D5] flex justify-between items-center gap-3 transition"
               >
                 <div>
-                  <p className="font-extrabold text-sm text-[#064E3B]">{v.title}</p>
-                  <p className="text-xs font-medium text-[#064E3B]/70 mt-0.5">
-                    Sisa stok: <strong className="text-[#064E3B]">{v.stock}</strong>
+                  <p className="font-bold text-sm text-[#0D241C]">{v.title}</p>
+                  <p className="text-xs font-medium text-[#0D241C]/60 mt-0.5">
+                    Sisa stok: <strong className="text-[#0D241C]">{v.stock}</strong>
                   </p>
                 </div>
-                <span className="text-xs font-black bg-[#FEF3C7] text-[#064E3B] px-3 py-1 rounded-lg border border-[#064E3B] shrink-0">
+                <span className="text-xs font-extrabold bg-amber-100/80 text-amber-900 px-3 py-1 rounded-full shrink-0 border border-amber-200/80">
                   {v.points_cost} pts
                 </span>
               </div>
@@ -293,10 +310,10 @@ export default function DashboardPage() {
 
           <Link
             href="/quiz"
-            className="mt-2 p-3.5 rounded-xl bg-[#064E3B] text-white flex items-center justify-between text-xs font-extrabold hover:bg-[#047857] transition"
+            className="mt-2 p-4 rounded-2xl bg-gradient-to-r from-[#0D6E4F] to-[#0A573E] text-white flex items-center justify-between text-xs font-bold hover:opacity-95 transition shadow-sm"
           >
-            <span className="flex items-center gap-2">
-              <BookOpen className="w-4 h-4 text-[#6EE7B7]" />
+            <span className="flex items-center gap-2.5">
+              <BookOpen className="w-4 h-4 text-[#A7F3D0]" />
               Kerjakan Eco Quiz Harian (20 Soal × 5 Poin)
             </span>
             <span>Mulai →</span>

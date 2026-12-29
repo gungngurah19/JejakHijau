@@ -76,7 +76,7 @@ export default function ProfilePage() {
   if (!profile) {
     return (
       <div className="min-h-[60vh] flex items-center justify-center">
-        <div className="px-5 py-3.5 rounded-xl bg-white border-2 border-[#064E3B] shadow-[4px_4px_0px_#064E3B] text-xs font-extrabold text-[#064E3B]">
+        <div className="px-6 py-4 rounded-2xl bg-white border border-[#DCE4DC] shadow-sm text-xs font-bold text-[#0D6E4F]">
           Memuat profil mahasiswa PNB...
         </div>
       </div>
@@ -88,76 +88,76 @@ export default function ProfilePage() {
 
   return (
     <div className="max-w-2xl mx-auto space-y-7 pb-12">
-      <div className="bg-white p-6 md:p-8 rounded-2xl border-2 border-[#064E3B] shadow-[5px_5px_0px_#064E3B] space-y-6">
-        <div className="border-b-2 border-[#EDE8DF] pb-5 space-y-2">
+      <div className="bg-white p-7 md:p-9 rounded-[2rem] border border-[#DCE4DC] shadow-[0_12px_40px_rgba(13,36,28,0.04)] space-y-6">
+        <div className="border-b border-[#EFECE4] pb-5 space-y-2">
           <ClickableSprout label="Politeknik Negeri Bali" />
-          <h1 className="text-2xl sm:text-3xl font-black text-[#064E3B] tracking-tight pt-1">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#0D241C] tracking-tight pt-1">
             Profil &amp; Catatan Poin
           </h1>
-          <p className="text-xs sm:text-sm font-medium text-[#064E3B]/75">
+          <p className="text-xs sm:text-sm font-medium text-[#0D241C]/65">
             Identitas mahasiswa dan jurusan akan tampil pada klasemen bulanan kampus PNB.
           </p>
         </div>
 
         <div className="grid grid-cols-2 gap-4">
-          <div className="p-4 rounded-xl bg-[#F6F5F0] border-2 border-[#064E3B]">
-            <p className="text-[10px] font-black uppercase tracking-wider text-[#064E3B]/70">
+          <div className="p-4 rounded-2xl bg-[#F7F5EE] border border-[#E4E0D5]">
+            <p className="text-[10px] font-bold uppercase tracking-wider text-[#0D241C]/60">
               Saldo Akumulasi
             </p>
-            <p className="text-xl font-black text-[#064E3B] mt-1">{totalPoints} pts</p>
+            <p className="text-xl font-extrabold text-[#0D241C] mt-1">{totalPoints} pts</p>
           </div>
 
-          <div className="p-4 rounded-xl bg-[#D1FAE5] border-2 border-[#064E3B]">
-            <p className="text-[10px] font-black uppercase tracking-wider text-[#064E3B]">
+          <div className="p-4 rounded-2xl bg-[#E6F4EE] border border-[#0D6E4F]/20">
+            <p className="text-[10px] font-bold uppercase tracking-wider text-[#0D6E4F]">
               Poin Bulan Ini
             </p>
-            <p className="text-xl font-black text-[#047857] mt-1">{monthlyPoints} pts</p>
+            <p className="text-xl font-extrabold text-[#0D6E4F] mt-1">{monthlyPoints} pts</p>
           </div>
         </div>
 
         <form onSubmit={handleSave} className="space-y-4">
           <div>
-            <label className="block text-xs font-extrabold uppercase tracking-wider text-[#064E3B] mb-1.5">
+            <label className="block text-[11px] font-bold uppercase tracking-wider text-[#0D241C]/75 mb-1.5">
               Email Akun
             </label>
             <div className="relative">
-              <Mail className="w-4 h-4 text-[#064E3B]/50 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <Mail className="w-4 h-4 text-[#0D241C]/40 absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 disabled
                 value={profile.email || ''}
-                className="w-full pl-10 pr-4 py-2.5 bg-[#EDE8DF]/60 border-2 border-[#064E3B]/30 rounded-xl text-[#064E3B]/60 text-sm font-semibold cursor-not-allowed"
+                className="w-full pl-10 pr-4 py-3 bg-[#F7F5EE]/70 border border-[#E4E0D5] rounded-2xl text-[#0D241C]/55 text-sm font-semibold cursor-not-allowed"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-extrabold uppercase tracking-wider text-[#064E3B] mb-1.5">
+            <label className="block text-[11px] font-bold uppercase tracking-wider text-[#0D241C]/75 mb-1.5">
               Nama Tampilan (Leaderboard)
             </label>
             <div className="relative">
-              <User className="w-4 h-4 text-[#047857] absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <User className="w-4 h-4 text-[#0D6E4F] absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 required
                 value={nama}
                 onChange={(e) => setNama(e.target.value)}
                 placeholder="Nama lengkap atau panggilan"
-                className="w-full pl-10 pr-4 py-2.5 bg-[#F6F5F0] focus:bg-white border-2 border-[#064E3B] rounded-xl text-[#064E3B] text-sm font-bold focus:outline-none"
+                className="w-full pl-10 pr-4 py-3 bg-[#F7F5EE]/80 focus:bg-white border border-[#DCE4DC] focus:border-[#0D6E4F] rounded-2xl text-[#0D241C] text-sm font-bold focus:outline-none transition"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-extrabold uppercase tracking-wider text-[#064E3B] mb-1.5">
+            <label className="block text-[11px] font-bold uppercase tracking-wider text-[#0D241C]/75 mb-1.5">
               Jurusan di Politeknik Negeri Bali
             </label>
             <div className="relative">
-              <GraduationCap className="w-4 h-4 text-[#047857] absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <GraduationCap className="w-4 h-4 text-[#0D6E4F] absolute left-3.5 top-1/2 -translate-y-1/2" />
               <select
                 value={faculty}
                 onChange={(e) => setFaculty(e.target.value)}
-                className="w-full pl-10 pr-4 py-2.5 bg-[#F6F5F0] focus:bg-white border-2 border-[#064E3B] rounded-xl text-[#064E3B] text-sm font-bold focus:outline-none"
+                className="w-full pl-10 pr-4 py-3 bg-[#F7F5EE]/80 focus:bg-white border border-[#DCE4DC] focus:border-[#0D6E4F] rounded-2xl text-[#0D241C] text-sm font-bold focus:outline-none transition"
               >
                 {pnbMajors.map((major) => (
                   <option key={major} value={major}>
@@ -170,10 +170,10 @@ export default function ProfilePage() {
 
           {message && (
             <div
-              className={`text-xs font-extrabold p-3.5 rounded-xl border-2 flex items-center gap-2 ${
+              className={`text-xs font-bold p-3.5 rounded-2xl border flex items-center gap-2 ${
                 message.isError
-                  ? 'bg-rose-50 text-rose-900 border-rose-700'
-                  : 'bg-[#D1FAE5] text-[#064E3B] border-[#064E3B]'
+                  ? 'bg-rose-50 text-rose-800 border-rose-200'
+                  : 'bg-[#E6F4EE] text-[#0A4D37] border-[#0D6E4F]/20'
               }`}
             >
               <CheckCircle2 className="w-4 h-4 shrink-0" />
@@ -184,7 +184,7 @@ export default function ProfilePage() {
           <button
             type="submit"
             disabled={saving}
-            className="w-full bg-[#064E3B] hover:bg-[#047857] disabled:opacity-50 text-white font-extrabold py-3.5 rounded-xl text-xs sm:text-sm border-2 border-[#064E3B] shadow-[3px_3px_0px_#047857] transition cursor-pointer"
+            className="w-full bg-gradient-to-r from-[#0D6E4F] to-[#0A573E] hover:from-[#0A573E] hover:to-[#07422F] disabled:opacity-50 text-white font-bold py-3.5 rounded-2xl text-xs sm:text-sm shadow-md shadow-[#0D6E4F]/20 transition cursor-pointer"
           >
             {saving ? 'Menyimpan...' : 'Simpan Profil Mahasiswa PNB'}
           </button>
@@ -192,25 +192,25 @@ export default function ProfilePage() {
       </div>
 
       {/* Riwayat Aktivitas Poin */}
-      <div className="bg-white p-6 md:p-8 rounded-2xl border-2 border-[#064E3B] shadow-[4px_4px_0px_#064E3B] space-y-4">
-        <div className="flex items-center gap-2 border-b-2 border-[#EDE8DF] pb-3">
-          <History className="w-5 h-5 text-[#047857]" />
-          <h2 className="font-black text-base sm:text-lg text-[#064E3B]">
+      <div className="bg-white p-7 md:p-8 rounded-[2rem] border border-[#DCE4DC] shadow-[0_8px_30px_rgba(13,36,28,0.03)] space-y-4">
+        <div className="flex items-center gap-2.5 border-b border-[#EFECE4] pb-3.5">
+          <History className="w-5 h-5 text-[#0D6E4F]" />
+          <h2 className="font-extrabold text-base sm:text-lg text-[#0D241C]">
             Riwayat Aktivitas Poin
           </h2>
         </div>
 
         {logs.length === 0 ? (
-          <p className="text-xs font-medium text-[#064E3B]/60 py-4 text-center">
+          <p className="text-xs font-medium text-[#0D241C]/55 py-4 text-center">
             Belum ada catatan transaksi poin. Mulai misi, kuis, atau check-in spot kampus PNB!
           </p>
         ) : (
-          <div className="divide-y divide-[#EDE8DF]">
+          <div className="divide-y divide-[#EFECE4]">
             {logs.map((log) => (
-              <div key={log.id} className="py-3 flex items-center justify-between gap-3">
+              <div key={log.id} className="py-3.5 flex items-center justify-between gap-3">
                 <div>
-                  <p className="text-xs sm:text-sm font-extrabold text-[#064E3B]">{log.title}</p>
-                  <p className="text-[11px] font-semibold text-[#064E3B]/60">
+                  <p className="text-xs sm:text-sm font-bold text-[#0D241C]">{log.title}</p>
+                  <p className="text-[11px] font-medium text-[#0D241C]/55">
                     {new Date(log.created_at).toLocaleDateString('id-ID', {
                       day: 'numeric',
                       month: 'short',
@@ -219,8 +219,10 @@ export default function ProfilePage() {
                   </p>
                 </div>
                 <span
-                  className={`text-xs font-black px-2.5 py-1 rounded-md border border-[#064E3B] ${
-                    log.amount >= 0 ? 'bg-[#D1FAE5] text-[#064E3B]' : 'bg-rose-100 text-rose-900'
+                  className={`text-xs font-extrabold px-3 py-1 rounded-full border ${
+                    log.amount >= 0
+                      ? 'bg-[#E6F4EE] text-[#0D6E4F] border-[#0D6E4F]/20'
+                      : 'bg-rose-50 text-rose-800 border-rose-200'
                   }`}
                 >
                   {log.amount >= 0 ? `+${log.amount}` : log.amount} pts

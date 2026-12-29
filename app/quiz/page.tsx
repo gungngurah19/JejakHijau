@@ -5,10 +5,11 @@ import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
 import { motion } from 'framer-motion';
 import { CheckCircle2, XCircle, ArrowRight, RotateCcw, CalendarCheck } from 'lucide-react';
+import { ClickableSprout } from '@/components/BotanicalDecor';
 
 const questions = [
   {
-    q: 'Apa tujuan utama dari konsep Campus Green Tourism?',
+    q: 'Apa tujuan utama dari konsep Campus Green Tourism di Politeknik Negeri Bali?',
     options: [
       'Menjadikan kampus area wisata komersial berbayar',
       'Mendorong mobilitas & aktivitas ramah lingkungan di area kampus',
@@ -26,7 +27,7 @@ const questions = [
     answer: 0,
   },
   {
-    q: 'Apa manfaat berjalan kaki atau bersepeda antar-gedung fakultas?',
+    q: 'Apa manfaat berjalan kaki atau bersepeda antar-gedung jurusan di kawasan Bukit Jimbaran?',
     options: [
       'Menambah kemacetan di gerbang kampus',
       'Mengurangi emisi karbon kampus sekaligus menjaga kebugaran',
@@ -53,7 +54,7 @@ const questions = [
     answer: 0,
   },
   {
-    q: 'Tindakan hemat energi paling sederhana saat meninggalkan ruang kelas kosong adalah...',
+    q: 'Tindakan hemat energi paling sederhana saat meninggalkan ruang kelas atau bengkel kosong adalah...',
     options: [
       'Membiarkan proyektor tetap menyala agar cepat dipakai kelas berikutnya',
       'Mematikan lampu, AC, dan kipas angin sebelum keluar ruangan',
@@ -89,7 +90,7 @@ const questions = [
     answer: 1,
   },
   {
-    q: 'Saat membeli makanan di kantin kampus untuk dibawa pulang, langkah paling ramah lingkungan adalah...',
+    q: 'Saat membeli makanan di kantin PNB untuk dibawa pulang, langkah paling ramah lingkungan adalah...',
     options: [
       'Meminta kantong kresek ganda agar tidak mudah sobek',
       'Membawa kotak makan (lunch box) dan tas kain sendiri',
@@ -107,7 +108,7 @@ const questions = [
     answer: 1,
   },
   {
-    q: 'Apa peran biopori yang sering dipasang di halaman kampus?',
+    q: 'Apa peran lubang resapan biopori di halaman kampus?',
     options: [
       'Saluran pembuangan limbah kimia laboratorium',
       'Lubang resapan air hujan untuk mencegah genangan dan menyuburkan tanah',
@@ -119,13 +120,13 @@ const questions = [
     q: 'Manakah contoh penerapan wisata edukasi hijau (eco-tourism) di kampus?',
     options: [
       'Mengadakan balap motor di jalur sepeda kampus',
-      'Tur pengenalan tanaman langka dan sistem kompos kampus bagi mahasiswa baru',
+      'Tur pengenalan tanaman lokal Bali dan sistem kompos kampus bagi mahasiswa',
       'Membakar sampah daun kering di tengah lapangan',
     ],
     answer: 1,
   },
   {
-    q: 'Apa manfaat memilih transportasi umum atau carpooling (berbagi tumpangan) ke kampus?',
+    q: 'Apa manfaat memilih transportasi umum atau berbagi tumpangan (carpooling) ke kampus?',
     options: [
       'Mengurangi jumlah kendaraan pribadi dan emisi gas buang di area kampus',
       'Membuat waktu tempuh selalu lebih lambat tanpa manfaat',
@@ -174,12 +175,12 @@ const questions = [
     options: [
       'Agar petugas kebersihan bekerja dua kali lipat',
       'Memudahkan proses daur ulang anorganik dan pengomposan organik tanpa tercampur',
-      'Hanya untuk hiasan warna-warni di koridor fakultas',
+      'Hanya untuk hiasan warna-warni di koridor jurusan',
     ],
     answer: 1,
   },
   {
-    q: 'Siapa yang paling berperan dalam keberhasilan program Green Campus?',
+    q: 'Siapa yang paling berperan dalam keberhasilan program Green Campus PNB?',
     options: [
       'Hanya petugas kebersihan taman kampus',
       'Seluruh warga kampus: mahasiswa, dosen, staf, dan pengelola kantin secara bersama',
@@ -279,23 +280,23 @@ export default function QuizPage() {
   return (
     <div className="max-w-2xl mx-auto pb-12 space-y-5">
       {alreadyClaimedToday && !finished && (
-        <div className="p-4 rounded-xl bg-[#FEF3C7] border-2 border-[#064E3B] flex items-center gap-3 text-xs font-extrabold text-[#064E3B]">
-          <CalendarCheck className="w-5 h-5 shrink-0" />
+        <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 flex items-center gap-3 text-xs font-bold text-amber-900">
+          <CalendarCheck className="w-5 h-5 text-amber-600 shrink-0" />
           <span>
             Poin Eco Quiz hari ini sudah diklaim. Kamu tetap bisa mengerjakan kuis untuk latihan!
           </span>
         </div>
       )}
 
-      <div className="bg-white p-6 md:p-9 rounded-2xl border-2 border-[#064E3B] shadow-[5px_5px_0px_#064E3B] space-y-6">
-        <div className="flex items-center justify-between border-b-2 border-[#EDE8DF] pb-4">
-          <div>
-            <span className="text-[10px] font-black uppercase tracking-wider text-[#047857]">
-              Edukasi Harian (20 Soal × 5 Poin)
-            </span>
-            <h1 className="text-2xl font-black text-[#064E3B] tracking-tight">Eco Quiz Kampus</h1>
+      <div className="bg-white p-7 md:p-10 rounded-[2rem] border border-[#DCE4DC] shadow-[0_12px_40px_rgba(13,36,28,0.04)] space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#EFECE4] pb-5">
+          <div className="space-y-1.5">
+            <ClickableSprout label="20 Soal · 5 Poin / Soal" />
+            <h1 className="text-2xl font-extrabold text-[#0D241C] tracking-tight">
+              Eco Quiz Kampus PNB
+            </h1>
           </div>
-          <span className="px-3 py-1 rounded-lg bg-[#D1FAE5] border border-[#064E3B] text-xs font-black text-[#064E3B]">
+          <span className="px-3.5 py-1.5 rounded-full bg-[#E6F4EE] border border-[#0D6E4F]/20 text-xs font-extrabold text-[#0D6E4F] self-start sm:self-auto">
             Skor: {score} / 100 pts
           </span>
         </div>
@@ -306,13 +307,13 @@ export default function QuizPage() {
             animate={{ opacity: 1, y: 0 }}
             className="text-center py-6 space-y-5"
           >
-            <div className="inline-block px-4 py-1.5 rounded-full bg-[#D1FAE5] border-2 border-[#064E3B] text-xs font-black text-[#064E3B]">
+            <div className="inline-block px-4 py-1.5 rounded-full bg-[#E6F4EE] border border-[#0D6E4F]/20 text-xs font-extrabold text-[#0D6E4F]">
               20 Soal Selesai
             </div>
-            <h2 className="text-2xl sm:text-3xl font-black text-[#064E3B]">
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-[#0D241C]">
               Skor Akhir: {score} Poin ({score / 5}/20 Benar)
             </h2>
-            <p className="text-xs sm:text-sm font-medium text-[#064E3B]/75 max-w-md mx-auto">
+            <p className="text-xs sm:text-sm font-medium text-[#0D241C]/65 max-w-md mx-auto leading-relaxed">
               {saving
                 ? 'Menyimpan poin ke saldo akumulasi & riwayat aktivitas...'
                 : alreadyClaimedToday && score > 0
@@ -324,14 +325,14 @@ export default function QuizPage() {
               <button
                 type="button"
                 onClick={resetQuiz}
-                className="px-5 py-3 rounded-xl border-2 border-[#064E3B] bg-[#F6F5F0] text-[#064E3B] text-xs font-extrabold flex items-center gap-2 cursor-pointer"
+                className="px-5 py-3 rounded-2xl border border-[#DCE4DC] bg-[#F7F5EE] hover:bg-[#EFECE4] text-[#0D241C] text-xs font-bold flex items-center gap-2 cursor-pointer transition"
               >
                 <RotateCcw className="w-4 h-4" />
                 Latihan Ulang
               </button>
               <Link
                 href="/vouchers"
-                className="px-5 py-3 rounded-xl border-2 border-[#064E3B] bg-[#047857] text-white text-xs font-extrabold shadow-[3px_3px_0px_#064E3B] flex items-center gap-2"
+                className="px-5 py-3 rounded-2xl bg-gradient-to-r from-[#0D6E4F] to-[#0A573E] text-white text-xs font-bold shadow-md shadow-[#0D6E4F]/20 flex items-center gap-2 transition"
               >
                 Tukar Voucher
                 <ArrowRight className="w-4 h-4" />
@@ -341,21 +342,21 @@ export default function QuizPage() {
         ) : (
           <div className="space-y-5">
             <div className="space-y-2">
-              <div className="flex justify-between text-xs font-extrabold text-[#064E3B]/70">
+              <div className="flex justify-between text-xs font-bold text-[#0D241C]/60">
                 <span>
                   Pertanyaan {step + 1} dari {questions.length}
                 </span>
-                <span>+5 pts / jawaban benar</span>
+                <span className="text-[#0D6E4F]">+5 pts / jawaban benar</span>
               </div>
-              <div className="w-full h-2.5 bg-[#F6F5F0] rounded-full border border-[#064E3B] overflow-hidden">
+              <div className="w-full h-2.5 bg-[#F7F5EE] rounded-full overflow-hidden">
                 <div
-                  className="h-full bg-[#047857] transition-all duration-300"
+                  className="h-full bg-gradient-to-r from-[#0D6E4F] to-[#10B981] transition-all duration-300 rounded-full"
                   style={{ width: `${((step + 1) / questions.length) * 100}%` }}
                 />
               </div>
             </div>
 
-            <h2 className="text-lg sm:text-xl font-black text-[#064E3B] leading-snug">
+            <h2 className="text-lg sm:text-xl font-extrabold text-[#0D241C] leading-snug">
               {questions[step].q}
             </h2>
 
@@ -364,11 +365,11 @@ export default function QuizPage() {
                 const isPicked = selected === i;
                 const isCorrect = i === questions[step].answer;
 
-                let style = 'bg-[#F6F5F0] hover:bg-[#EDE8DF] border-[#064E3B] text-[#064E3B]';
+                let style = 'bg-[#F7F5EE]/80 hover:bg-[#E6F4EE]/50 border-[#DCE4DC] text-[#0D241C]';
                 if (selected !== null) {
-                  if (isCorrect) style = 'bg-[#D1FAE5] border-[#064E3B] text-[#064E3B]';
-                  else if (isPicked) style = 'bg-rose-200 border-[#064E3B] text-rose-950';
-                  else style = 'bg-zinc-100 border-zinc-300 text-zinc-400';
+                  if (isCorrect) style = 'bg-[#E6F4EE] border-[#0D6E4F] text-[#0A4D37]';
+                  else if (isPicked) style = 'bg-rose-50 border-rose-400 text-rose-900';
+                  else style = 'bg-zinc-50 border-zinc-200 text-zinc-400';
                 }
 
                 return (
@@ -377,14 +378,14 @@ export default function QuizPage() {
                     type="button"
                     disabled={selected !== null}
                     onClick={() => handleSelectOption(i)}
-                    className={`w-full text-left p-4 rounded-xl border-2 text-xs sm:text-sm font-extrabold flex items-center justify-between gap-3 transition cursor-pointer ${style}`}
+                    className={`w-full text-left p-4 rounded-2xl border text-xs sm:text-sm font-bold flex items-center justify-between gap-3 transition cursor-pointer ${style}`}
                   >
                     <span>{opt}</span>
                     {selected !== null && isCorrect && (
-                      <CheckCircle2 className="w-5 h-5 text-[#047857] shrink-0" />
+                      <CheckCircle2 className="w-5 h-5 text-[#0D6E4F] shrink-0" />
                     )}
                     {selected !== null && isPicked && !isCorrect && (
-                      <XCircle className="w-5 h-5 text-rose-800 shrink-0" />
+                      <XCircle className="w-5 h-5 text-rose-600 shrink-0" />
                     )}
                   </button>
                 );

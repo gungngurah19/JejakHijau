@@ -1,11 +1,18 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f0fdf4;
-  --foreground: #0f172a;
+  --background: #F7F5EE;
+  --foreground: #0D241C;
 }
 
 body {
   background-color: var(--background);
   color: var(--foreground);
+  background-image: radial-gradient(rgba(13, 110, 79, 0.06) 1px, transparent 0);
+  background-size: 24px 24px;
+}
+
+::selection {
+  background-color: #D1FAE5;
+  color: #064E3B;
 }

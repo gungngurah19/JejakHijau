@@ -13,7 +13,7 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [isRegister, setIsRegister] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [sproutBounces, setSproutBounces] = useState(0);
+  const [sproutTaps, setSproutTaps] = useState(0);
   const [message, setMessage] = useState<{ text: string; isError: boolean } | null>(null);
   const router = useRouter();
 
@@ -28,7 +28,7 @@ export default function LoginPage() {
         setMessage({ text: error.message, isError: true });
       } else {
         setMessage({
-          text: 'Akun mahasiswa berhasil dibuat. Silakan masuk lewat tab Masuk Akun.',
+          text: 'Akun mahasiswa PNB berhasil dibuat. Silakan masuk lewat tab Masuk Akun.',
           isError: false,
         });
         setIsRegister(false);
@@ -45,7 +45,7 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="relative min-h-[88vh] w-full flex items-center justify-center overflow-hidden bg-[#F6F5F0] px-4 py-10">
+    <div className="relative min-h-[88vh] w-full flex items-center justify-center overflow-hidden px-4 py-10">
       <div className="hidden sm:block absolute top-4 left-4">
         <BotanicalCorner />
       </div>
@@ -54,44 +54,47 @@ export default function LoginPage() {
       </div>
 
       <motion.div
-        initial={{ opacity: 0, y: 16 }}
+        initial={{ opacity: 0, y: 18 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.35 }}
-        className="relative z-10 bg-white p-7 sm:p-10 rounded-2xl border-2 border-[#064E3B] shadow-[6px_6px_0px_#064E3B] w-full max-w-md space-y-6"
+        transition={{ duration: 0.4, ease: 'easeOut' }}
+        className="relative z-10 bg-white/95 backdrop-blur-xl p-7 sm:p-10 rounded-[2rem] border border-[#DCE4DC] shadow-[0_20px_50px_rgba(13,36,28,0.06)] w-full max-w-md space-y-6"
       >
         <div className="flex flex-col items-center text-center space-y-2.5">
           <motion.button
             type="button"
-            onClick={() => setSproutBounces((c) => c + 1)}
-            whileHover={{ scale: 1.08 }}
-            whileTap={{ scale: 0.88, rotate: -10 }}
-            animate={{ y: sproutBounces % 2 === 0 ? [0, -4, 0] : [0, -8, 0] }}
+            onClick={() => setSproutTaps((c) => c + 1)}
+            whileHover={{ scale: 1.06 }}
+            whileTap={{ scale: 0.9 }}
+            animate={{ rotate: sproutTaps % 2 === 0 ? [0, -5, 5, 0] : [0, 7, -7, 0] }}
             transition={{ duration: 0.4 }}
-            className="w-16 h-16 rounded-2xl bg-[#047857] text-white border-2 border-[#064E3B] shadow-[3px_3px_0px_#064E3B] flex items-center justify-center cursor-pointer"
-            title="Klik maskot tunas"
+            className="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#0D6E4F] to-[#07422F] text-white shadow-lg shadow-[#0D6E4F]/20 flex items-center justify-center cursor-pointer"
+            title="Klik tunas kampus"
           >
-            <Sprout className="w-8 h-8 text-[#D1FAE5]" />
+            <Sprout className="w-8 h-8 text-[#A7F3D0]" />
           </motion.button>
 
-          <ClickableSprout label="Campus Green Tourism" />
+          <ClickableSprout label="Politeknik Negeri Bali" />
 
-          <h1 className="text-3xl font-black text-[#064E3B] tracking-tight pt-1">
-            Jejak<span className="text-[#047857]">Hijau</span>
+          <h1 className="text-3xl font-extrabold text-[#0D241C] tracking-tight pt-1">
+            Jejak<span className="text-[#0D6E4F]">Hijau</span>
           </h1>
-          <p className="text-xs sm:text-sm font-medium text-[#064E3B]/75">
-            Jelajahi ruang hijau kampus, validasi aksi lewat kamera &amp; kumpulkan poin bulanan.
+          <p className="text-xs sm:text-sm font-medium text-[#0D241C]/65 leading-relaxed">
+            Jelajahi ruang hijau Bukit Jimbaran, dokumentasikan aksi ramah lingkungan &amp; raih reward kampus.
           </p>
         </div>
 
-        <div className="grid grid-cols-2 bg-[#F6F5F0] p-1 rounded-xl border-2 border-[#064E3B]">
+        {/* Switcher Tab */}
+        <div className="grid grid-cols-2 bg-[#F7F5EE] p-1.5 rounded-2xl border border-[#E4E0D5]">
           <button
             type="button"
             onClick={() => {
               setIsRegister(false);
               setMessage(null);
             }}
-            className={`py-2 text-xs font-extrabold rounded-lg transition cursor-pointer ${
-              !isRegister ? 'bg-[#064E3B] text-white' : 'text-[#064E3B]/70 hover:text-[#064E3B]'
+            className={`py-2 text-xs font-bold rounded-xl transition cursor-pointer ${
+              !isRegister
+                ? 'bg-white text-[#0D241C] shadow-xs'
+                : 'text-[#0D241C]/60 hover:text-[#0D241C]'
             }`}
           >
             Masuk Akun
@@ -102,8 +105,10 @@ export default function LoginPage() {
               setIsRegister(true);
               setMessage(null);
             }}
-            className={`py-2 text-xs font-extrabold rounded-lg transition cursor-pointer ${
-              isRegister ? 'bg-[#064E3B] text-white' : 'text-[#064E3B]/70 hover:text-[#064E3B]'
+            className={`py-2 text-xs font-bold rounded-xl transition cursor-pointer ${
+              isRegister
+                ? 'bg-white text-[#0D241C] shadow-xs'
+                : 'text-[#0D241C]/60 hover:text-[#0D241C]'
             }`}
           >
             Daftar Mahasiswa
@@ -112,28 +117,28 @@ export default function LoginPage() {
 
         <form onSubmit={handleAuth} className="space-y-4">
           <div>
-            <label className="block text-xs font-extrabold text-[#064E3B] uppercase tracking-wider mb-1.5">
+            <label className="block text-[11px] font-bold text-[#0D241C]/75 uppercase tracking-wider mb-1.5">
               Email Kampus / Pribadi
             </label>
             <div className="relative">
-              <Mail className="w-4 h-4 text-[#047857] absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <Mail className="w-4 h-4 text-[#0D6E4F] absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 type="email"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="mahasiswa@kampus.ac.id"
-                className="w-full pl-10 pr-4 py-3 bg-[#F6F5F0] focus:bg-white border-2 border-[#064E3B] rounded-xl text-[#064E3B] text-sm font-bold placeholder:text-[#064E3B]/40 focus:outline-none"
+                placeholder="mahasiswa@pnb.ac.id"
+                className="w-full pl-10 pr-4 py-3 bg-[#F7F5EE]/80 focus:bg-white border border-[#DCE4DC] focus:border-[#0D6E4F] rounded-2xl text-[#0D241C] text-sm font-semibold placeholder:text-[#0D241C]/35 focus:outline-none transition"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-extrabold text-[#064E3B] uppercase tracking-wider mb-1.5">
+            <label className="block text-[11px] font-bold text-[#0D241C]/75 uppercase tracking-wider mb-1.5">
               Password
             </label>
             <div className="relative">
-              <Lock className="w-4 h-4 text-[#047857] absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <Lock className="w-4 h-4 text-[#0D6E4F] absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 type={showPassword ? 'text' : 'password'}
                 required
@@ -141,12 +146,12 @@ export default function LoginPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Minimal 6 karakter"
-                className="w-full pl-10 pr-11 py-3 bg-[#F6F5F0] focus:bg-white border-2 border-[#064E3B] rounded-xl text-[#064E3B] text-sm font-bold placeholder:text-[#064E3B]/40 focus:outline-none"
+                className="w-full pl-10 pr-11 py-3 bg-[#F7F5EE]/80 focus:bg-white border border-[#DCE4DC] focus:border-[#0D6E4F] rounded-2xl text-[#0D241C] text-sm font-semibold placeholder:text-[#0D241C]/35 focus:outline-none transition"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#064E3B]/60 hover:text-[#064E3B] cursor-pointer"
+                className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#0D241C]/50 hover:text-[#0D6E4F] cursor-pointer"
               >
                 {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
@@ -159,10 +164,10 @@ export default function LoginPage() {
                 initial={{ opacity: 0, y: -6 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0 }}
-                className={`text-xs font-extrabold p-3.5 rounded-xl border-2 ${
+                className={`text-xs font-bold p-3.5 rounded-2xl border ${
                   message.isError
-                    ? 'bg-rose-50 text-rose-900 border-rose-700'
-                    : 'bg-[#D1FAE5] text-[#064E3B] border-[#064E3B]'
+                    ? 'bg-rose-50 text-rose-800 border-rose-200'
+                    : 'bg-[#E6F4EE] text-[#0A4D37] border-[#0D6E4F]/20'
                 }`}
               >
                 {message.text}
@@ -171,10 +176,11 @@ export default function LoginPage() {
           </AnimatePresence>
 
           <motion.button
+            whileHover={{ scale: 1.01 }}
             whileTap={{ scale: 0.98 }}
             type="submit"
             disabled={loading}
-            className="w-full bg-[#047857] hover:bg-[#065F46] disabled:opacity-50 text-white font-extrabold py-3.5 rounded-xl text-sm border-2 border-[#064E3B] shadow-[3px_3px_0px_#064E3B] flex items-center justify-center gap-2 transition cursor-pointer"
+            className="w-full bg-gradient-to-r from-[#0D6E4F] to-[#0A573E] hover:from-[#0A573E] hover:to-[#07422F] disabled:opacity-50 text-white font-bold py-3.5 rounded-2xl text-sm shadow-lg shadow-[#0D6E4F]/20 flex items-center justify-center gap-2 transition cursor-pointer"
           >
             {loading
               ? 'Memproses...'
