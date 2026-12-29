@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
-import { motion } from 'framer-motion';
 import { Trophy, CalendarClock, Medal } from 'lucide-react';
+import { ClickableSprout } from '@/components/BotanicalDecor';
 
 export default function LeaderboardPage() {
   const [leaders, setLeaders] = useState<any[]>([]);
@@ -31,7 +31,7 @@ export default function LeaderboardPage() {
 
       const { data: profiles } = await supabase
         .from('profiles')
-        .select('id, nama_pengguna, monthly_points, total_points, current_month')
+        .select('id, nama_pengguna, faculty, monthly_points, total_points, current_month')
         .order('monthly_points', { ascending: false });
 
       if (profiles) {
@@ -60,26 +60,24 @@ export default function LeaderboardPage() {
 
   return (
     <div className="space-y-8 pb-12">
-      <div className="bg-white p-6 md:p-8 rounded-2xl border-2 border-zinc-900 shadow-[4px_4px_0px_#18181B] flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <span className="text-[11px] font-black uppercase tracking-wider text-[#047857]">
-            Periode {monthLabel}
-          </span>
-          <h1 className="text-2xl sm:text-3xl font-black text-zinc-900 tracking-tight mt-0.5">
-            Leaderboard Bulanan Kampus
+      <div className="bg-white p-6 md:p-8 rounded-2xl border-2 border-[#064E3B] shadow-[4px_4px_0px_#064E3B] flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="space-y-1.5">
+          <ClickableSprout label={`Periode ${monthLabel}`} />
+          <h1 className="text-2xl sm:text-3xl font-black text-[#064E3B] tracking-tight pt-1">
+            Leaderboard Mahasiswa PNB
           </h1>
-          <p className="text-xs sm:text-sm font-medium text-zinc-600 mt-1">
-            Peringkat dihitung dari poin valid yang terkumpul selama bulan berjalan.
+          <p className="text-xs sm:text-sm font-medium text-[#064E3B]/75">
+            Klasemen dihitung berdasarkan poin valid yang terkumpul selama bulan berjalan.
           </p>
         </div>
 
-        <div className="px-4 py-3 rounded-xl bg-amber-100 border-2 border-zinc-900 flex items-center gap-3 self-start md:self-auto">
-          <CalendarClock className="w-5 h-5 text-zinc-900 shrink-0" />
+        <div className="px-4 py-3 rounded-xl bg-[#FEF3C7] border-2 border-[#064E3B] flex items-center gap-3 self-start md:self-auto">
+          <CalendarClock className="w-5 h-5 text-[#064E3B] shrink-0" />
           <div>
-            <p className="text-[10px] font-black uppercase tracking-wider text-zinc-700">
+            <p className="text-[10px] font-black uppercase tracking-wider text-[#064E3B]/75">
               Reset Klasemen
             </p>
-            <p className="text-xs font-black text-zinc-900">{daysLeft} hari lagi (Tgl 1)</p>
+            <p className="text-xs font-black text-[#064E3B]">{daysLeft} hari lagi (Tgl 1)</p>
           </div>
         </div>
       </div>
@@ -89,85 +87,82 @@ export default function LeaderboardPage() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {topThree.map((student, idx) => {
             const badges = [
-              { label: 'Juara #1', bg: 'bg-amber-200' },
-              { label: 'Juara #2', bg: 'bg-zinc-200' },
-              { label: 'Juara #3', bg: 'bg-orange-200' },
+              { label: 'Peringkat #1', bg: 'bg-[#FEF3C7]' },
+              { label: 'Peringkat #2', bg: 'bg-[#D1FAE5]' },
+              { label: 'Peringkat #3', bg: 'bg-[#F6F5F0]' },
             ];
             return (
-              <motion.div
+              <div
                 key={student.id}
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.25, delay: idx * 0.06 }}
-                className="bg-white p-5 rounded-2xl border-2 border-zinc-900 shadow-[4px_4px_0px_#18181B] flex flex-col justify-between gap-3"
+                className="bg-white p-5 rounded-2xl border-2 border-[#064E3B] shadow-[4px_4px_0px_#064E3B] flex flex-col justify-between gap-3"
               >
                 <div className="flex items-center justify-between">
                   <span
-                    className={`px-2.5 py-1 rounded-md text-[11px] font-black border border-zinc-900 ${badges[idx].bg}`}
+                    className={`px-2.5 py-1 rounded-md text-[11px] font-black border border-[#064E3B] text-[#064E3B] ${badges[idx].bg}`}
                   >
                     {badges[idx].label}
                   </span>
                   <Trophy
-                    className={`w-5 h-5 ${idx === 0 ? 'text-amber-500' : 'text-zinc-400'}`}
+                    className={`w-5 h-5 ${idx === 0 ? 'text-amber-500' : 'text-[#047857]'}`}
                   />
                 </div>
 
                 <div>
-                  <p className="font-black text-base text-zinc-900 truncate">
-                    {student.nama_pengguna || 'Mahasiswa'}
+                  <p className="font-black text-base text-[#064E3B] truncate">
+                    {student.nama_pengguna || 'Mahasiswa PNB'}
                   </p>
-                  <p className="text-xs font-semibold text-zinc-500">
-                    Akumulasi total: {student.total_points || 0} pts
+                  <p className="text-[11px] font-bold text-[#047857] truncate">
+                    {student.faculty || 'Politeknik Negeri Bali'}
                   </p>
                 </div>
 
-                <div className="pt-2 border-t border-zinc-200 flex items-baseline justify-between">
-                  <span className="text-[11px] font-bold text-zinc-500">Skor Bulan Ini</span>
+                <div className="pt-2 border-t border-[#EDE8DF] flex items-baseline justify-between">
+                  <span className="text-[11px] font-bold text-[#064E3B]/70">Skor Bulan Ini</span>
                   <span className="text-xl font-black text-[#047857]">
                     {student.monthly_points || 0} pts
                   </span>
                 </div>
-              </motion.div>
+              </div>
             );
           })}
         </div>
       )}
 
-      {/* Tabel Seluruh Mahasiswa */}
-      <div className="bg-white rounded-2xl border-2 border-zinc-900 shadow-[4px_4px_0px_#18181B] overflow-hidden">
-        <div className="p-4 border-b-2 border-zinc-900 bg-[#F6F5F0] flex items-center justify-between">
-          <span className="text-xs font-black uppercase tracking-wider text-zinc-900 flex items-center gap-2">
+      {/* Klasemen Lengkap */}
+      <div className="bg-white rounded-2xl border-2 border-[#064E3B] shadow-[4px_4px_0px_#064E3B] overflow-hidden">
+        <div className="p-4 border-b-2 border-[#064E3B] bg-[#F6F5F0] flex items-center justify-between">
+          <span className="text-xs font-black uppercase tracking-wider text-[#064E3B] flex items-center gap-2">
             <Medal className="w-4 h-4 text-[#047857]" />
-            Klasemen Lengkap Mahasiswa
+            Klasemen Lengkap Mahasiswa PNB
           </span>
-          <span className="text-xs font-bold text-zinc-600">{leaders.length} Peserta</span>
+          <span className="text-xs font-bold text-[#064E3B]/75">{leaders.length} Peserta</span>
         </div>
 
-        <div className="divide-y divide-zinc-200">
+        <div className="divide-y divide-[#EDE8DF]">
           {leaders.map((item, idx) => {
             const isMe = item.id === currentUserId;
             return (
               <div
                 key={item.id}
                 className={`px-5 py-4 flex items-center justify-between gap-4 ${
-                  isMe ? 'bg-emerald-50/90' : 'hover:bg-zinc-50'
+                  isMe ? 'bg-[#D1FAE5]/60' : 'hover:bg-[#F6F5F0]/60'
                 }`}
               >
                 <div className="flex items-center gap-4 min-w-0">
-                  <span className="w-8 h-8 rounded-lg bg-zinc-900 text-white font-black text-xs flex items-center justify-center shrink-0">
+                  <span className="w-8 h-8 rounded-lg bg-[#064E3B] text-white font-black text-xs flex items-center justify-center shrink-0">
                     {idx + 1}
                   </span>
                   <div className="truncate">
-                    <p className="font-extrabold text-sm text-zinc-900 truncate">
-                      {item.nama_pengguna || 'Mahasiswa'}{' '}
+                    <p className="font-extrabold text-sm text-[#064E3B] truncate">
+                      {item.nama_pengguna || 'Mahasiswa PNB'}{' '}
                       {isMe && (
                         <span className="ml-1.5 text-[10px] font-black px-2 py-0.5 rounded bg-[#047857] text-white">
                           Kamu
                         </span>
                       )}
                     </p>
-                    <p className="text-[11px] font-semibold text-zinc-500">
-                      Total akumulasi: {item.total_points || 0} pts
+                    <p className="text-[11px] font-semibold text-[#064E3B]/65 truncate">
+                      {item.faculty || 'Politeknik Negeri Bali'} • Total: {item.total_points || 0} pts
                     </p>
                   </div>
                 </div>

@@ -2,13 +2,23 @@
 
 import { useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
-import { Mail, User, CheckCircle2, History } from 'lucide-react';
+import { Mail, User, CheckCircle2, History, GraduationCap } from 'lucide-react';
 import { ClickableSprout } from '@/components/BotanicalDecor';
+
+const pnbMajors = [
+  'Jurusan Teknik Elektro',
+  'Jurusan Teknik Sipil',
+  'Jurusan Teknik Mesin',
+  'Jurusan Pariwisata',
+  'Jurusan Akuntansi',
+  'Jurusan Administrasi Niaga',
+];
 
 export default function ProfilePage() {
   const [profile, setProfile] = useState<any>(null);
   const [logs, setLogs] = useState<any[]>([]);
   const [nama, setNama] = useState('');
+  const [faculty, setFaculty] = useState(pnbMajors[0]);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<{ text: string; isError: boolean } | null>(null);
 
@@ -26,6 +36,9 @@ export default function ProfilePage() {
       if (data) {
         setProfile(data);
         setNama(data.nama_pengguna || '');
+        if (data.faculty && pnbMajors.includes(data.faculty)) {
+          setFaculty(data.faculty);
+        }
       }
 
       const { data: pointLogs } = await supabase
@@ -48,15 +61,15 @@ export default function ProfilePage() {
 
     const { error } = await supabase
       .from('profiles')
-      .update({ nama_pengguna: nama })
+      .update({ nama_pengguna: nama, faculty })
       .eq('id', profile.id);
 
     setSaving(false);
     if (error) {
       setMessage({ text: 'Gagal memperbarui profil: ' + error.message, isError: true });
     } else {
-      setProfile({ ...profile, nama_pengguna: nama });
-      setMessage({ text: 'Nama tampilan profil berhasil diperbarui.', isError: false });
+      setProfile({ ...profile, nama_pengguna: nama, faculty });
+      setMessage({ text: 'Profil mahasiswa Politeknik Negeri Bali berhasil disimpan.', isError: false });
     }
   };
 
@@ -64,7 +77,7 @@ export default function ProfilePage() {
     return (
       <div className="min-h-[60vh] flex items-center justify-center">
         <div className="px-5 py-3.5 rounded-xl bg-white border-2 border-[#064E3B] shadow-[4px_4px_0px_#064E3B] text-xs font-extrabold text-[#064E3B]">
-          Memuat profil mahasiswa...
+          Memuat profil mahasiswa PNB...
         </div>
       </div>
     );
@@ -77,12 +90,12 @@ export default function ProfilePage() {
     <div className="max-w-2xl mx-auto space-y-7 pb-12">
       <div className="bg-white p-6 md:p-8 rounded-2xl border-2 border-[#064E3B] shadow-[5px_5px_0px_#064E3B] space-y-6">
         <div className="border-b-2 border-[#EDE8DF] pb-5 space-y-2">
-          <ClickableSprout label={profile.role === 'admin' ? 'Admin Kampus' : 'Mahasiswa Explorer'} />
+          <ClickableSprout label="Politeknik Negeri Bali" />
           <h1 className="text-2xl sm:text-3xl font-black text-[#064E3B] tracking-tight pt-1">
             Profil &amp; Catatan Poin
           </h1>
           <p className="text-xs sm:text-sm font-medium text-[#064E3B]/75">
-            Nama tampilan ini akan muncul pada papan klasemen Leaderboard bulanan.
+            Identitas mahasiswa dan jurusan akan tampil pada klasemen bulanan kampus PNB.
           </p>
         </div>
 
@@ -129,9 +142,29 @@ export default function ProfilePage() {
                 required
                 value={nama}
                 onChange={(e) => setNama(e.target.value)}
-                placeholder="Masukkan nama lengkap atau panggilan"
+                placeholder="Nama lengkap atau panggilan"
                 className="w-full pl-10 pr-4 py-2.5 bg-[#F6F5F0] focus:bg-white border-2 border-[#064E3B] rounded-xl text-[#064E3B] text-sm font-bold focus:outline-none"
               />
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-extrabold uppercase tracking-wider text-[#064E3B] mb-1.5">
+              Jurusan di Politeknik Negeri Bali
+            </label>
+            <div className="relative">
+              <GraduationCap className="w-4 h-4 text-[#047857] absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <select
+                value={faculty}
+                onChange={(e) => setFaculty(e.target.value)}
+                className="w-full pl-10 pr-4 py-2.5 bg-[#F6F5F0] focus:bg-white border-2 border-[#064E3B] rounded-xl text-[#064E3B] text-sm font-bold focus:outline-none"
+              >
+                {pnbMajors.map((major) => (
+                  <option key={major} value={major}>
+                    {major}
+                  </option>
+                ))}
+              </select>
             </div>
           </div>
 
@@ -153,7 +186,7 @@ export default function ProfilePage() {
             disabled={saving}
             className="w-full bg-[#064E3B] hover:bg-[#047857] disabled:opacity-50 text-white font-extrabold py-3.5 rounded-xl text-xs sm:text-sm border-2 border-[#064E3B] shadow-[3px_3px_0px_#047857] transition cursor-pointer"
           >
-            {saving ? 'Menyimpan...' : 'Simpan Perubahan Profil'}
+            {saving ? 'Menyimpan...' : 'Simpan Profil Mahasiswa PNB'}
           </button>
         </form>
       </div>
@@ -169,7 +202,7 @@ export default function ProfilePage() {
 
         {logs.length === 0 ? (
           <p className="text-xs font-medium text-[#064E3B]/60 py-4 text-center">
-            Belum ada catatan transaksi poin. Mulai misi, kuis, atau check-in spot kampus!
+            Belum ada catatan transaksi poin. Mulai misi, kuis, atau check-in spot kampus PNB!
           </p>
         ) : (
           <div className="divide-y divide-[#EDE8DF]">

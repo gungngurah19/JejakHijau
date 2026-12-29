@@ -4,7 +4,6 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
-import { motion } from 'framer-motion';
 import {
   Camera,
   Trophy,
@@ -13,7 +12,9 @@ import {
   Clock,
   Ticket,
   BookOpen,
+  MapPin,
 } from 'lucide-react';
+import { BotanicalCorner, ClickableSprout } from '@/components/BotanicalDecor';
 
 export default function DashboardPage() {
   const [profile, setProfile] = useState<any>(null);
@@ -89,8 +90,8 @@ export default function DashboardPage() {
   if (!profile) {
     return (
       <div className="min-h-[70vh] flex items-center justify-center">
-        <div className="px-5 py-3.5 rounded-xl bg-white border-2 border-zinc-900 shadow-[4px_4px_0px_#18181B] text-xs font-extrabold text-zinc-900">
-          Menyiapkan catatan Green Campus...
+        <div className="px-5 py-3.5 rounded-xl bg-white border-2 border-[#064E3B] shadow-[4px_4px_0px_#064E3B] text-xs font-extrabold text-[#064E3B]">
+          Memuat catatan Green Campus PNB...
         </div>
       </div>
     );
@@ -98,32 +99,32 @@ export default function DashboardPage() {
 
   const totalPoints = profile.total_points || 0;
   const monthlyPoints = profile.monthly_points || 0;
-    return (
+  return (
     <div className="space-y-8 pb-12">
-      <motion.div
-        initial={{ opacity: 0, y: 12 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.3 }}
-        className="bg-white p-6 md:p-9 rounded-2xl border-2 border-zinc-900 shadow-[5px_5px_0px_#18181B] flex flex-col lg:flex-row lg:items-center justify-between gap-6"
-      >
-        <div className="space-y-2.5 max-w-xl">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-emerald-100 border border-zinc-900 text-zinc-900 text-[11px] font-black uppercase tracking-wider">
-            <span className="w-2 h-2 rounded-full bg-emerald-600 animate-pulse" />
-            Campus Green Tourism Log
+      {/* Hero Banner Editorial */}
+      <div className="relative overflow-hidden bg-white p-6 md:p-9 rounded-2xl border-2 border-[#064E3B] shadow-[5px_5px_0px_#064E3B] flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+        <div className="space-y-3 max-w-xl relative z-10">
+          <div className="flex flex-wrap items-center gap-2">
+            <ClickableSprout label="Politeknik Negeri Bali" />
+            {profile.faculty && (
+              <span className="px-2.5 py-1 rounded-md bg-[#F6F5F0] border border-[#064E3B] text-[11px] font-extrabold text-[#064E3B]">
+                {profile.faculty}
+              </span>
+            )}
           </div>
 
-          <h1 className="text-2xl sm:text-3xl md:text-4xl font-black text-zinc-900 tracking-tight leading-tight">
+          <h1 className="text-2xl sm:text-3xl md:text-4xl font-black text-[#064E3B] tracking-tight leading-tight">
             Halo, {profile.nama_pengguna}.
           </h1>
 
-          <p className="text-xs sm:text-sm font-medium text-zinc-600 leading-relaxed">
-            Dokumentasikan aksi ramah lingkungan di sekitar kampus lewat kamera, tunggu validasi admin, dan kumpulkan poin untuk klasemen bulanan serta voucher kantin.
+          <p className="text-xs sm:text-sm font-medium text-[#064E3B]/75 leading-relaxed">
+            Jelajahi ruang hijau kawasan Bukit Jimbaran PNB, dokumentasikan aksi ramah lingkungan lewat kamera, dan tukarkan poinmu di Kopma maupun kantin kampus.
           </p>
 
-          <div className="flex flex-wrap items-center gap-3 pt-2">
+          <div className="flex flex-wrap items-center gap-3 pt-1">
             <Link
               href="/missions"
-              className="bg-[#047857] hover:bg-emerald-800 text-white font-extrabold px-5 py-3 rounded-xl text-xs sm:text-sm border-2 border-zinc-900 shadow-[3px_3px_0px_#18181B] active:translate-x-[1px] active:translate-y-[1px] flex items-center gap-2 transition"
+              className="bg-[#047857] hover:bg-[#065F46] text-white font-extrabold px-5 py-3 rounded-xl text-xs sm:text-sm border-2 border-[#064E3B] shadow-[3px_3px_0px_#064E3B] flex items-center gap-2 transition"
             >
               <Camera className="w-4 h-4" />
               Ambil Foto Misi
@@ -131,41 +132,46 @@ export default function DashboardPage() {
             </Link>
 
             <Link
-              href="/leaderboard"
-              className="bg-[#F6F5F0] hover:bg-zinc-200/70 text-zinc-900 font-extrabold px-5 py-3 rounded-xl text-xs sm:text-sm border-2 border-zinc-900 flex items-center gap-2 transition"
+              href="/explore"
+              className="bg-[#F6F5F0] hover:bg-[#EDE8DF] text-[#064E3B] font-extrabold px-5 py-3 rounded-xl text-xs sm:text-sm border-2 border-[#064E3B] flex items-center gap-2 transition"
             >
-              <Trophy className="w-4 h-4 text-amber-600" />
-              Lihat Klasemen
+              <MapPin className="w-4 h-4 text-[#047857]" />
+              Jelajah Spot PNB
             </Link>
           </div>
         </div>
 
-        <div className="bg-[#F6F5F0] p-5 rounded-xl border-2 border-zinc-900 min-w-[240px] space-y-3">
-          <div className="flex items-center justify-between border-b border-zinc-300 pb-2.5">
-            <span className="text-[11px] font-black uppercase tracking-wider text-zinc-500">
+        <div className="relative z-10 bg-[#F6F5F0] p-5 rounded-xl border-2 border-[#064E3B] min-w-[245px] space-y-3">
+          <div className="flex items-center justify-between border-b border-[#064E3B]/20 pb-2.5">
+            <span className="text-[11px] font-black uppercase tracking-wider text-[#064E3B]/70">
               Peringkat Bulan Ini
             </span>
-            <span className="text-lg font-black text-zinc-900">
+            <span className="text-lg font-black text-[#064E3B]">
               {rank ? `#${rank}` : '-'}
             </span>
           </div>
 
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-black uppercase tracking-wider text-zinc-500">
+            <span className="text-[11px] font-black uppercase tracking-wider text-[#064E3B]/70">
               Poin Bulanan
             </span>
             <span className="text-base font-black text-[#047857]">{monthlyPoints} pts</span>
           </div>
 
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-black uppercase tracking-wider text-zinc-500">
+            <span className="text-[11px] font-black uppercase tracking-wider text-[#064E3B]/70">
               Saldo Akumulasi
             </span>
-            <span className="text-base font-black text-zinc-900">{totalPoints} pts</span>
+            <span className="text-base font-black text-[#064E3B]">{totalPoints} pts</span>
           </div>
         </div>
-      </motion.div>
 
+        <div className="hidden xl:block absolute -bottom-4 -right-4 opacity-50 pointer-events-none">
+          <BotanicalCorner />
+        </div>
+      </div>
+
+      {/* 4 Kartu Statistik */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {[
           {
@@ -178,54 +184,52 @@ export default function DashboardPage() {
           {
             label: 'Poin Bulan Ini',
             value: `${monthlyPoints} pts`,
-            sub: 'Reset tiap awal bulan',
+            sub: 'Reset tiap tgl 1',
             icon: Trophy,
-            accent: 'text-amber-600',
+            accent: 'text-[#064E3B]',
           },
           {
             label: 'Menunggu Validasi',
             value: `${pendingCount} Foto`,
-            sub: 'Diperiksa oleh admin',
+            sub: 'Diperiksa admin PNB',
             icon: Clock,
-            accent: 'text-blue-700',
+            accent: 'text-amber-700',
           },
           {
-            label: 'Katalog Hadiah',
+            label: 'Voucher Kampus',
             value: `${vouchers.length} Item`,
-            sub: 'Voucher & merchandise',
+            sub: 'Kopma & kantin PNB',
             icon: Ticket,
-            accent: 'text-zinc-900',
+            accent: 'text-[#064E3B]',
           },
         ].map((card, i) => {
           const Icon = card.icon;
           return (
-            <motion.div
+            <div
               key={i}
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.25, delay: i * 0.05 }}
-              className="bg-white p-5 rounded-2xl border-2 border-zinc-900 shadow-[3px_3px_0px_#18181B] flex flex-col justify-between gap-3"
+              className="bg-white p-5 rounded-2xl border-2 border-[#064E3B] shadow-[3px_3px_0px_#064E3B] flex flex-col justify-between gap-3"
             >
               <div className="flex items-center justify-between">
-                <span className="text-[11px] font-extrabold uppercase tracking-wider text-zinc-500">
+                <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#064E3B]/70">
                   {card.label}
                 </span>
                 <Icon className={`w-4 h-4 ${card.accent}`} />
               </div>
               <div>
                 <p className={`text-xl sm:text-2xl font-black ${card.accent}`}>{card.value}</p>
-                <p className="text-[11px] font-semibold text-zinc-500 mt-0.5">{card.sub}</p>
+                <p className="text-[11px] font-semibold text-[#064E3B]/65 mt-0.5">{card.sub}</p>
               </div>
-            </motion.div>
+            </div>
           );
         })}
       </div>
 
+      {/* Dua Kolom Bawah */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="bg-white p-6 rounded-2xl border-2 border-zinc-900 shadow-[4px_4px_0px_#18181B] space-y-4">
-          <div className="flex justify-between items-center pb-3 border-b-2 border-zinc-100">
-            <h2 className="font-black text-base sm:text-lg text-zinc-900">
-              Misi Kampus Tersedia
+        <div className="bg-white p-6 rounded-2xl border-2 border-[#064E3B] shadow-[4px_4px_0px_#064E3B] space-y-4">
+          <div className="flex justify-between items-center pb-3 border-b-2 border-[#EDE8DF]">
+            <h2 className="font-black text-base sm:text-lg text-[#064E3B]">
+              Misi Kampus PNB Aktif
             </h2>
             <Link
               href="/missions"
@@ -239,31 +243,26 @@ export default function DashboardPage() {
             {missions.map((m) => (
               <div
                 key={m.id}
-                className="p-4 bg-[#F6F5F0] rounded-xl border border-zinc-300 flex justify-between items-center gap-3"
+                className="p-4 bg-[#F6F5F0] rounded-xl border border-[#064E3B]/30 flex justify-between items-center gap-3"
               >
                 <div>
-                  <p className="font-extrabold text-sm text-zinc-900">{m.title}</p>
-                  <p className="text-xs font-medium text-zinc-600 line-clamp-1 mt-0.5">
+                  <p className="font-extrabold text-sm text-[#064E3B]">{m.title}</p>
+                  <p className="text-xs font-medium text-[#064E3B]/70 line-clamp-1 mt-0.5">
                     {m.description}
                   </p>
                 </div>
-                <span className="text-xs font-black bg-emerald-100 text-zinc-900 px-3 py-1 rounded-lg border border-zinc-900 shrink-0">
+                <span className="text-xs font-black bg-[#D1FAE5] text-[#064E3B] px-3 py-1 rounded-lg border border-[#064E3B] shrink-0">
                   +{m.points_reward} pts
                 </span>
               </div>
             ))}
-            {missions.length === 0 && (
-              <p className="text-xs font-medium text-zinc-500 text-center py-4">
-                Belum ada misi aktif saat ini.
-              </p>
-            )}
           </div>
         </div>
 
-        <div className="bg-white p-6 rounded-2xl border-2 border-zinc-900 shadow-[4px_4px_0px_#18181B] space-y-4">
-          <div className="flex justify-between items-center pb-3 border-b-2 border-zinc-100">
-            <h2 className="font-black text-base sm:text-lg text-zinc-900">
-              Voucher &amp; Edukasi
+        <div className="bg-white p-6 rounded-2xl border-2 border-[#064E3B] shadow-[4px_4px_0px_#064E3B] space-y-4">
+          <div className="flex justify-between items-center pb-3 border-b-2 border-[#EDE8DF]">
+            <h2 className="font-black text-base sm:text-lg text-[#064E3B]">
+              Voucher Kopma &amp; Kantin
             </h2>
             <Link
               href="/vouchers"
@@ -277,33 +276,28 @@ export default function DashboardPage() {
             {vouchers.map((v) => (
               <div
                 key={v.id}
-                className="p-4 bg-[#F6F5F0] rounded-xl border border-zinc-300 flex justify-between items-center gap-3"
+                className="p-4 bg-[#F6F5F0] rounded-xl border border-[#064E3B]/30 flex justify-between items-center gap-3"
               >
                 <div>
-                  <p className="font-extrabold text-sm text-zinc-900">{v.title}</p>
-                  <p className="text-xs font-medium text-zinc-600 mt-0.5">
-                    Sisa stok: <strong className="text-zinc-900">{v.stock}</strong>
+                  <p className="font-extrabold text-sm text-[#064E3B]">{v.title}</p>
+                  <p className="text-xs font-medium text-[#064E3B]/70 mt-0.5">
+                    Sisa stok: <strong className="text-[#064E3B]">{v.stock}</strong>
                   </p>
                 </div>
-                <span className="text-xs font-black bg-amber-200 text-zinc-900 px-3 py-1 rounded-lg border border-zinc-900 shrink-0">
+                <span className="text-xs font-black bg-[#FEF3C7] text-[#064E3B] px-3 py-1 rounded-lg border border-[#064E3B] shrink-0">
                   {v.points_cost} pts
                 </span>
               </div>
             ))}
-            {vouchers.length === 0 && (
-              <p className="text-xs font-medium text-zinc-500 text-center py-4">
-                Belum ada voucher tersedia.
-              </p>
-            )}
           </div>
 
           <Link
             href="/quiz"
-            className="mt-2 p-3.5 rounded-xl bg-zinc-900 text-white flex items-center justify-between text-xs font-extrabold hover:bg-zinc-800 transition"
+            className="mt-2 p-3.5 rounded-xl bg-[#064E3B] text-white flex items-center justify-between text-xs font-extrabold hover:bg-[#047857] transition"
           >
             <span className="flex items-center gap-2">
-              <BookOpen className="w-4 h-4 text-emerald-400" />
-              Tambah poin instan lewat Eco Quiz Kampus
+              <BookOpen className="w-4 h-4 text-[#6EE7B7]" />
+              Kerjakan Eco Quiz Harian (20 Soal × 5 Poin)
             </span>
             <span>Mulai →</span>
           </Link>
