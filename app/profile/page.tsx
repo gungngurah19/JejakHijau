@@ -6,12 +6,13 @@ import { Mail, User, CheckCircle2, History, GraduationCap } from 'lucide-react';
 import { ClickableSprout } from '@/components/BotanicalDecor';
 
 const pnbMajors = [
+  'Jurusan Teknologi Informasi',
   'Jurusan Teknik Elektro',
   'Jurusan Teknik Sipil',
   'Jurusan Teknik Mesin',
   'Jurusan Pariwisata',
   'Jurusan Akuntansi',
-  'Jurusan Administrasi Niaga',
+  'Jurusan Administrasi Bisnis',
 ];
 
 export default function ProfilePage() {

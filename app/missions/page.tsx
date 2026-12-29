@@ -5,7 +5,6 @@ import { supabase } from '@/lib/supabase';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Camera,
-  Upload,
   CheckCircle2,
   Clock,
   XCircle,
@@ -80,7 +79,7 @@ export default function MissionsPage() {
       }
     } catch {
       setCameraError(
-        'Kamera tidak dapat diakses. Pastikan izin kamera di browser aktif atau gunakan tombol Pilih Galeri.'
+        'Kamera tidak dapat diakses. Harap izinkan akses kamera pada browser untuk membuktikan aksi secara langsung.'
       );
     }
   };
@@ -115,14 +114,14 @@ export default function MissionsPage() {
     );
   };
 
-  const uploadFileToSupabase = async (missionId: string, fileOrBlob: File | Blob, ext = 'jpg') => {
+  const uploadCapturedPhoto = async (missionId: string, blob: Blob) => {
     if (!userId) return;
     setUploadingId(missionId);
 
-    const fileName = `${userId}-${missionId}-${Date.now()}.${ext}`;
+    const fileName = `${userId}-${missionId}-${Date.now()}.jpg`;
     const { error: uploadError } = await supabase.storage
       .from('bukti-misi')
-      .upload(fileName, fileOrBlob, { contentType: 'image/jpeg' });
+      .upload(fileName, blob, { contentType: 'image/jpeg' });
 
     if (uploadError) {
       showToast('Gagal mengunggah foto: ' + uploadError.message, true);
@@ -201,7 +200,7 @@ export default function MissionsPage() {
               <div className="p-5 border-b border-[#EFECE4] flex items-center justify-between bg-[#F7F5EE]">
                 <div>
                   <p className="text-[10px] font-bold uppercase tracking-wider text-[#0D6E4F]">
-                    Kamera Bukti Aksi
+                    Kamera Live Anti-Manipulasi
                   </p>
                   <h3 className="font-extrabold text-sm text-[#0D241C]">{cameraMission.title}</h3>
                 </div>
@@ -250,7 +249,7 @@ export default function MissionsPage() {
                     <button
                       type="button"
                       disabled={uploadingId === cameraMission.id}
-                      onClick={() => uploadFileToSupabase(cameraMission.id, capturedBlob, 'jpg')}
+                      onClick={() => uploadCapturedPhoto(cameraMission.id, capturedBlob)}
                       className="py-3 px-4 rounded-2xl bg-gradient-to-r from-[#0D6E4F] to-[#0A573E] text-white text-xs font-bold shadow-md shadow-[#0D6E4F]/20 cursor-pointer transition"
                     >
                       {uploadingId === cameraMission.id ? 'Mengirim...' : 'Kirim ke Admin'}
@@ -276,12 +275,12 @@ export default function MissionsPage() {
       {/* Header Halaman */}
       <div className="relative overflow-hidden bg-white p-7 md:p-9 rounded-[2rem] border border-[#DCE4DC] shadow-[0_12px_40px_rgba(13,36,28,0.04)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="space-y-2 relative z-10">
-          <ClickableSprout label="Verifikasi Bukti Nyata" />
+          <ClickableSprout label="Live Camera Proof · PNB" />
           <h1 className="text-2xl sm:text-3xl font-extrabold text-[#0D241C] tracking-tight">
             Misi &amp; Tantangan Kampus
           </h1>
           <p className="text-xs sm:text-sm font-medium text-[#0D241C]/65 max-w-xl">
-            Poin akan cair ke akun dan klasemen bulanan setelah foto bukti dinilai{' '}
+            Gunakan kamera langsung untuk memotret aksi hijau secara real-time. Poin cair setelah dinilai{' '}
             <strong className="text-[#0D6E4F]">Valid</strong> oleh Admin PNB.
           </p>
         </div>
@@ -366,7 +365,7 @@ export default function MissionsPage() {
                       ) : sub.status === 'rejected' ? (
                         <>
                           <XCircle className="w-4 h-4 text-rose-600 shrink-0" />
-                          <span>Tidak Valid — Silakan ambil atau unggah foto bukti baru.</span>
+                          <span>Tidak Valid — Silakan ambil foto bukti ulang via kamera.</span>
                         </>
                       ) : (
                         <>
@@ -385,35 +384,16 @@ export default function MissionsPage() {
                 )}
 
                 {canSubmit && (
-                  <div className="grid grid-cols-2 gap-2.5">
-                    <motion.button
-                      type="button"
-                      whileTap={{ scale: 0.97 }}
-                      disabled={uploadingId === m.id}
-                      onClick={() => openLiveCamera(m)}
-                      className="bg-gradient-to-r from-[#0D6E4F] to-[#0A573E] hover:from-[#0A573E] hover:to-[#07422F] text-white text-xs font-bold py-3 px-3 rounded-2xl shadow-sm flex items-center justify-center gap-1.5 transition cursor-pointer"
-                    >
-                      <Camera className="w-4 h-4 text-[#A7F3D0]" />
-                      Buka Kamera
-                    </motion.button>
-
-                    <label className="cursor-pointer bg-[#F7F5EE] hover:bg-[#EFECE4] text-[#0D241C] text-xs font-bold py-3 px-3 rounded-2xl border border-[#DCE4DC] flex items-center justify-center gap-1.5 transition">
-                      <Upload className="w-4 h-4 text-[#0D6E4F]" />
-                      {uploadingId === m.id ? 'Mengunggah...' : 'Pilih Galeri'}
-                      <input
-                        type="file"
-                        accept="image/*"
-                        className="hidden"
-                        disabled={uploadingId === m.id}
-                        onChange={(e) => {
-                          const f = e.target.files?.[0];
-                          if (f) {
-                            uploadFileToSupabase(m.id, f, f.name.split('.').pop() || 'jpg');
-                          }
-                        }}
-                      />
-                    </label>
-                  </div>
+                  <motion.button
+                    type="button"
+                    whileTap={{ scale: 0.98 }}
+                    disabled={uploadingId === m.id}
+                    onClick={() => openLiveCamera(m)}
+                    className="w-full bg-gradient-to-r from-[#0D6E4F] to-[#0A573E] hover:from-[#0A573E] hover:to-[#07422F] text-white text-xs font-bold py-3.5 px-4 rounded-2xl shadow-sm flex items-center justify-center gap-2 transition cursor-pointer"
+                  >
+                    <Camera className="w-4 h-4 text-[#A7F3D0]" />
+                    {uploadingId === m.id ? 'Mengirim Foto...' : 'Ambil Foto Bukti (Kamera)'}
+                  </motion.button>
                 )}
               </div>
             </motion.div>
